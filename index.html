@@ -52,6 +52,8 @@ input[type=number]{width:72px;text-align:center}
 .vazio{padding:32px 16px;text-align:center;color:var(--mut)}
 .marca{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.02em}
 .marca img{width:32px;height:32px;display:block}
+.sug{margin-top:12px;padding:8px 12px;border-radius:8px;background:#0b0d10;border:1px solid var(--line);font-size:13px;color:var(--mut)}.sug.up{border-color:rgba(250,204,51,.55);color:var(--tx)}
+.chip.g{min-height:44px;justify-content:center}.chip.n{min-width:44px}
 .selo{font-size:12px;padding:4px 8px;border-radius:999px;background:rgba(250,204,51,.14);color:#FACC33}
 svg.graf{width:100%;height:120px;display:block}
 @media (min-width:900px){main{padding-top:32px}}
@@ -91,7 +93,9 @@ function exemplo() {
     if (![1, 3, 5].includes(wd)) continue;
     const f = ordem[k++ % 3], sem_ = Math.floor((21 - d) / 7);
     hist.push({ data: isoLocal(dt), ficha: f, min: 48 + (k % 4) * 4,
-      itens: fichas[f].itens.map(i => ({ s: i.s, carga: Math.max(0, i.carga - (2 - sem_) * (i.carga >= 40 ? 5 : 2)), feitas: i.series, reps: i.reps })) });
+      itens: fichas[f].itens.map((i, j) => { const ruim = sem_ === 2 && j % 2;   // na última semana, metade não chegou ao topo da faixa
+        return { s: i.s, carga: Math.max(0, i.carga - (2 - sem_) * (i.carga >= 40 ? 5 : 2)), feitas: i.series, reps: i.reps,
+          rs: Array.from({ length: i.series }, (_, x) => ruim ? Math.max(1, i.reps - Math.max(0, x - 1)) : i.reps) }; }) });
   }
   return {
     modo: 'aluno', atual: 'ana',
@@ -105,7 +109,48 @@ function exemplo() {
 let D = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || exemplo(); } catch { return exemplo(); } })();
 const salvar = () => localStorage.setItem(KEY, JSON.stringify(D));
 const aluno = (id = D.atual) => D.alunos.find(a => a.id === id) || D.alunos[0];
-let sessao = null;   // treino em andamento: { ficha, inicio, feitas: {idx: n}, carga: {idx: kg} }
+let sessao = null;   // treino em andamento: { ficha, inicio, feitas, carga, reps, rs, leve, sug } (por índice do exercício)
+
+// ---------- faixa de repetições, sugestão de carga, recordes, check-in ----------
+const faixa = i => [Math.min(i.reps, i.repsMin ?? Math.max(1, i.reps - 2)), i.reps];
+const txtFaixa = i => { const [a, b] = faixa(i); return a === b ? `${b}` : `${a}–${b}`; };
+const repsDe = x => x.rs || Array(x.feitas).fill(x.reps);
+const kgN = n => String(n).replace('.', ',');
+const passo = c => c < 20 ? 2 : c < 60 ? 2.5 : 5;   // halter leve sobe de 2 em 2 kg
+function ultimoDe(a, s) { for (let h = a.hist.length - 1; h >= 0; h--) { const x = a.hist[h].itens.find(i => i.s === s); if (x) return x; } return null; }
+// dupla progressão: bateu o topo da faixa em todas as séries, sobe a carga; senão, mantém e busca +1 repetição
+function sugestao(a, i, leve) {
+  const u = ultimoDe(a, i.s);
+  if (!u) return { txt: 'Primeira vez: escolha uma carga que deixe 2 ou 3 repetições sobrando.' };
+  const rs = repsDe(u), topo = u.feitas >= i.series && rs.length && Math.min(...rs) >= i.reps;
+  const ult = `Última vez: ${u.carga ? kgN(u.carga) + ' kg × ' : ''}${rs.join(', ')}.`;
+  if (leve) return { txt: `${ult} Modo leve: mantenha ${u.carga ? kgN(u.carga) + ' kg' : 'o exercício'} e não busque recorde hoje.` };
+  if (!topo) return { txt: `${ult} ${u.carga ? `Mantenha ${kgN(u.carga)} kg e busque` : 'Busque'} +1 repetição.` };
+  if (!u.carga) return { txt: `${ult} Bateu o topo da faixa: peça ao professor para subir as repetições.`, up: true };
+  return { txt: `${ult} Bateu o topo da faixa: suba para ${kgN(u.carga + passo(u.carga))} kg.`, up: true, kg: u.carga + passo(u.carga) };
+}
+const rm1 = (c, r) => c * (1 + r / 30);   // fórmula de Epley
+function recordes(a) {
+  const b = {};
+  a.hist.forEach(h => h.itens.forEach(x => { if (!x.carga) return;
+    repsDe(x).forEach(r => { const e = rm1(x.carga, r); if (!b[x.s] || e > b[x.s].e) b[x.s] = { s: x.s, kg: x.carga, r, e }; }); }));
+  return b;
+}
+const ck = (a = aluno()) => (a.checkin || {})[hojeISO()] || {};
+const leveHoje = (a = aluno()) => { const c = ck(a); return !!((c.sono && c.sono < 6) || (c.disp && c.disp <= 2)); };
+let editCk = false;
+function checkin(a) {
+  const c = ck(a);
+  if (c.sono && c.disp && !editCk) return `<div class="card row" style="margin-bottom:16px"><div class="grow">
+      <p class="sm">Dormiu ${c.sono >= 8 ? '8 h ou mais' : c.sono <= 5 ? '5 h ou menos' : c.sono + ' h'} · disposição ${c.disp} de 5</p>
+      ${leveHoje(a) ? '<p class="sm" style="color:var(--acc);margin-top:4px">Modo leve hoje: uma série a menos por exercício e sem subir carga.</p>' : ''}</div>
+      <button class="chip g" id="ckmudar">Mudar</button></div>`;
+  return `<div class="card stack" style="margin-bottom:16px"><h3>Como você está hoje?</h3>
+    <p class="mut sm">Horas de sono</p><div class="chips">${[[5, '5 h ou menos'], [6, '6 h'], [7, '7 h'], [8, '8 h ou mais']].map(([v, l]) => `<button class="chip g ${c.sono === v ? 'on' : ''}" data-ck="sono" data-v="${v}">${l}</button>`).join('')}</div>
+    <p class="mut sm">Disposição: 1 = destruído, 5 = ótimo</p><div class="chips">${[1, 2, 3, 4, 5].map(v => `<button class="chip g n num ${c.disp === v ? 'on' : ''}" data-ck="disp" data-v="${v}">${v}</button>`).join('')}</div>
+    <p class="mut sm">Menos de 6 h de sono ou disposição 1 ou 2 deixam o treino de hoje mais leve.</p></div>`;
+}
+const nS = i => sessao && sessao.leve ? Math.max(1, i.series - 1) : i.series;
 
 // ---------- pedaços ----------
 const ICON = {
@@ -142,13 +187,14 @@ function inicio() {
     <div class="top"><div class="marca"><img src="icone.svg" alt="">VIX ACADEMIA</div></div>
     <p class="mut">Olá, ${esc(a.nome.split(' ')[0])}</p>
     <h1 style="margin-bottom:24px">Treino ${f} hoje</h1>
+    ${checkin(a)}
     <div class="card stack">
       <div><h3>${esc(fc.titulo)}</h3><p class="mut sm num">${fc.itens.length} exercícios · ${series} séries</p></div>
       <div class="row" style="gap:8px">${fc.itens.slice(0, 5).map(i => `<div class="thumb" style="width:56px;height:56px;background-image:url(${POSTER(i.s)})"></div>`).join('')}</div>
       <a class="btn" href="#/treino/${f}">${sessao && sessao.ficha === f ? 'Continuar treino' : 'Começar treino'}</a>
     </div>
     <div class="card" style="margin-top:16px">
-      <div class="rot" style="margin-bottom:16px"><h3>Esta semana</h3><span class="mut num">${semana} de 3 treinos</span></div>
+      <div class="rot" style="margin-bottom:16px"><h3>Esta semana</h3><span class="mut num">${semana >= 3 ? `${semana} treinos · meta batida` : `${semana} de 3 treinos`}</span></div>
       <div class="dias">${dias}</div>
     </div>
     <h3 style="margin:24px 0 12px">Suas fichas</h3>
@@ -163,24 +209,32 @@ function ficha(f) {
   return `<div class="top">${voltar('#/')}<div><p class="mut sm">Ficha ${f}</p><h2>${esc(fc.titulo)}</h2></div></div>
     <div class="card">${fc.itens.map(i => { const e = EX[i.s] || { n: i.s, m: [] };
       return `<a class="lin" href="#/ex/${i.s}"><div class="thumb" style="background-image:url(${POSTER(i.s)})"></div>
-        <div class="grow"><h3>${esc(e.n)}</h3><p class="mut sm num">${i.series} × ${i.reps} · ${kg(i.carga)} · descanso ${i.descanso}s</p></div></a>`; }).join('')}</div>
+        <div class="grow"><h3>${esc(e.n)}</h3><p class="mut sm num">${i.series} × ${txtFaixa(i)} · ${kg(i.carga)} · descanso ${i.descanso}s</p></div></a>`; }).join('')}</div>
     <a class="btn" style="margin-top:24px" href="#/treino/${f}">Começar treino ${f}</a>`;
 }
 
 function treino(f) {
   const a = aluno(), fc = a.fichas[f];
   if (!fc) return '<p class="vazio">Ficha não encontrada.</p>';
-  if (!sessao || sessao.ficha !== f) sessao = { ficha: f, inicio: Date.now(), feitas: {}, carga: {} };
-  const total = fc.itens.reduce((n, i) => n + i.series, 0), feitas = Object.values(sessao.feitas).reduce((n, x) => n + x, 0);
+  if (!sessao || sessao.ficha !== f) {
+    sessao = { ficha: f, inicio: Date.now(), feitas: {}, carga: {}, reps: {}, rs: {}, leve: leveHoje(a), sug: {} };
+    fc.itens.forEach((i, k) => { const sg = sessao.sug[k] = sugestao(a, i, sessao.leve);
+      if (sg.kg) { if (sg.kg > i.carga) { sessao.carga[k] = sg.kg; sg.txt = sg.txt.replace(/suba para (.*) kg\./, 'hoje a carga já sobe para $1 kg.'); } else sg.txt = sg.txt.replace(/suba para .* kg\./, `a carga já está em ${kgN(i.carga)} kg.`); } });
+  }
+  const total = fc.itens.reduce((n, i) => n + nS(i), 0), feitas = Object.values(sessao.feitas).reduce((n, x) => n + x, 0);
   return `<div class="top">${voltar('#/')}<div class="grow"><p class="mut sm">Treino ${f} · ${esc(fc.titulo)}</p><h2 class="num">${feitas} de ${total} séries</h2></div></div>
     <div class="barra" style="margin:-8px 0 24px"><i style="width:${(feitas / total) * 100}%"></i></div>
-    <div class="stack">${fc.itens.map((i, k) => { const e = EX[i.s] || { n: i.s }, n = sessao.feitas[k] || 0, c = sessao.carga[k] ?? i.carga;
-      return `<div class="card" style="${n >= i.series ? 'border-color:rgba(61,220,151,.5)' : ''}">
+    ${sessao.leve ? '<p class="sug up" style="margin:-8px 0 16px">Modo leve: uma série a menos por exercício. Mantenha a carga e não busque recorde hoje.</p>' : ''}
+    <div class="stack">${fc.itens.map((i, k) => { const e = EX[i.s] || { n: i.s }, n = sessao.feitas[k] || 0, c = sessao.carga[k] ?? i.carga, rv = sessao.reps[k] ?? i.reps, rs = sessao.rs[k] || [], sg = sessao.sug[k], ns = nS(i);
+      return `<div class="card" style="${n >= ns ? 'border-color:rgba(61,220,151,.5)' : ''}">
         <a class="row" href="#/ex/${i.s}"><div class="thumb" style="background-image:url(${POSTER(i.s)})"></div>
-          <div class="grow"><h3>${esc(e.n)}</h3><p class="mut sm num">${i.series} séries de ${i.reps} · descanso ${i.descanso}s</p></div></a>
+          <div class="grow"><h3>${esc(e.n)}</h3><p class="mut sm num">${ns} séries de ${txtFaixa(i)} · descanso ${i.descanso}s</p></div></a>
+        ${sg ? `<p class="sug ${sg.up ? 'up' : ''}">${esc(sg.txt)}</p>` : ''}
         <div class="rot" style="margin-top:12px;align-items:center"><span class="mut sm">Carga</span>
           <div class="carga">${i.carga ? `<button class="ic" data-carga="${k}" data-d="-2.5" aria-label="Menos peso">−</button><b class="num">${kg(c)}</b><button class="ic" data-carga="${k}" data-d="2.5" aria-label="Mais peso">+</button>` : `<b>${kg(0)}</b>`}</div></div>
-        <div class="series">${Array.from({ length: i.series }, (_, s) => `<button class="serie num ${s < n ? 'ok' : ''}" data-serie="${k}" data-s="${s}">${s < n ? '✓' : i.reps}</button>`).join('')}</div>
+        <div class="rot" style="margin-top:8px;align-items:center"><span class="mut sm">Repetições</span>
+          <div class="carga"><button class="ic" data-rep="${k}" data-d="-1" aria-label="Menos repetições">−</button><b class="num">${rv}</b><button class="ic" data-rep="${k}" data-d="1" aria-label="Mais repetições">+</button></div></div>
+        <div class="series">${Array.from({ length: ns }, (_, s) => `<button class="serie num ${s < n ? 'ok' : ''}" data-serie="${k}" data-s="${s}" aria-label="Série ${s + 1}">${s < n ? (rs[s] ?? '✓') : rv}</button>`).join('')}</div>
       </div>`; }).join('')}</div>
     <button class="btn ${feitas < total ? 'sec' : ''}" style="margin-top:24px" id="fim">${feitas < total ? 'Encerrar treino' : 'Concluir treino'}</button>`;
 }
@@ -202,13 +256,15 @@ function descanso(seg) {
 
 function concluir(f) {
   const a = aluno(), fc = a.fichas[f];
-  const itens = fc.itens.map((i, k) => ({ s: i.s, carga: sessao.carga[k] ?? i.carga, feitas: sessao.feitas[k] || 0, reps: i.reps })).filter(x => x.feitas);
+  const itens = fc.itens.map((i, k) => ({ s: i.s, carga: sessao.carga[k] ?? i.carga, feitas: sessao.feitas[k] || 0, reps: i.reps, rs: (sessao.rs[k] || []).slice(0, sessao.feitas[k] || 0) })).filter(x => x.feitas);
+  const antes = recordes(a);
   if (itens.length) {
     a.hist.push({ data: hojeISO(), ficha: f, min: Math.max(1, Math.round((Date.now() - sessao.inicio) / 60000)), itens });
-    fc.itens.forEach((i, k) => { if (sessao.carga[k] != null) i.carga = sessao.carga[k]; });   // a carga nova vale para a próxima vez
+    fc.itens.forEach((i, k) => { if (sessao.carga[k] != null && sessao.feitas[k]) i.carga = sessao.carga[k]; });   // a carga nova vale para a próxima vez
     const ks = Object.keys(a.fichas); a.proxima = ks[(ks.indexOf(f) + 1) % ks.length];
   }
-  const r = { f, series: itens.reduce((n, x) => n + x.feitas, 0), vol: itens.reduce((n, x) => n + x.feitas * x.reps * x.carga, 0), min: Math.max(1, Math.round((Date.now() - sessao.inicio) / 60000)) };
+  const r = { f, series: itens.reduce((n, x) => n + x.feitas, 0), vol: itens.reduce((n, x) => n + repsDe(x).reduce((t, r) => t + r, 0) * x.carga, 0),
+    novos: itens.length ? Object.values(recordes(a)).filter(p => antes[p.s] && p.e > antes[p.s].e + 0.01) : [], min: Math.max(1, Math.round((Date.now() - sessao.inicio) / 60000)) };
   sessao = null; clearInterval(timer); $('#descanso').innerHTML = ''; document.body.classList.remove('descansando'); salvar();
   return r;
 }
@@ -221,6 +277,7 @@ function feito(r) {
       <div><h2 class="num">${r.series}</h2><p class="mut sm">séries</p></div>
       <div><h2 class="num">${r.vol.toLocaleString('pt-BR')}</h2><p class="mut sm">kg levantados</p></div>
       <div><h2 class="num">${r.min}</h2><p class="mut sm">minutos</p></div></div>
+    ${r.novos.length ? `<div class="card" style="text-align:left;border-color:var(--acc)"><h3 style="margin-bottom:4px">Novo recorde</h3>${r.novos.map(p => `<div class="lin"><div class="grow">${esc(EX[p.s]?.n || p.s)}</div><span class="num">${kgN(p.kg)} kg × ${p.r}</span></div>`).join('')}</div>` : ''}
     <a class="btn" href="#/" style="margin-top:24px">Voltar ao início</a></div>`;
 }
 
@@ -237,16 +294,18 @@ function exercicio(s) {
   const e = EX[s]; if (!e) return '<p class="vazio">Exercício não encontrado.</p>';
   const a = aluno(), naFicha = Object.entries(a.fichas).flatMap(([k, f]) => f.itens.filter(i => i.s === s).map(i => ({ k, ...i })))[0];
   const pts = a.hist.flatMap(h => h.itens.filter(i => i.s === s && i.carga).map(i => ({ d: h.data, v: i.carga })));
+  const rec = recordes(a)[s];
   const volta = history.length > 1 ? 'javascript:history.back()' : '#/exercicios';
   return `<div class="top">${voltar(volta)}<span class="selo">Demonstração</span></div>
     <video src="${VIDEO(s)}" poster="${POSTER(s)}" autoplay loop muted playsinline></video>
     <h1 style="margin:24px 0 8px">${esc(e.n)}</h1>
     <div class="chips" style="margin-bottom:16px">${e.m.map(m => `<span class="chip on">${esc(m)}</span>`).join('')}${e.m2.map(m => `<span class="chip">${esc(m)}</span>`).join('')}</div>
     ${naFicha ? `<div class="card row" style="justify-content:space-around;margin-bottom:16px;text-align:center">
-      <div><h3 class="num">${naFicha.series} × ${naFicha.reps}</h3><p class="mut sm">Ficha ${naFicha.k}</p></div><div><h3 class="num">${kg(naFicha.carga)}</h3><p class="mut sm">carga atual</p></div><div><h3 class="num">${naFicha.descanso}s</h3><p class="mut sm">descanso</p></div></div>` : ''}
+      <div><h3 class="num">${naFicha.series} × ${txtFaixa(naFicha)}</h3><p class="mut sm">Ficha ${naFicha.k}</p></div><div><h3 class="num">${kg(naFicha.carga)}</h3><p class="mut sm">carga atual</p></div><div><h3 class="num">${naFicha.descanso}s</h3><p class="mut sm">descanso</p></div></div>` : ''}
     <p style="margin-bottom:16px">${esc(e.d)}</p>
     <div class="card stack sm"><div class="rot"><span class="mut">Equipamento</span><span>${esc(e.q.join(', '))}</span></div><div class="rot"><span class="mut">Nível</span><span>${esc(e.nv)}</span></div></div>
-    ${pts.length ? `<div class="card" style="margin-top:16px"><h3 style="margin-bottom:12px">Sua evolução de carga</h3>${grafico(pts)}</div>` : ''}
+    ${pts.length ? `<div class="card" style="margin-top:16px"><h3 style="margin-bottom:12px">Sua evolução de carga</h3>${grafico(pts)}
+      ${rec ? `<p class="sm num" style="margin-top:12px">Recorde: <b>${kgN(rec.kg)} kg × ${rec.r}</b> · 1RM estimado <b>${Math.round(rec.e)} kg</b></p>` : ''}</div>` : ''}
     ${credito}`;
 }
 
@@ -254,11 +313,16 @@ function historico() {
   const a = aluno(), h = [...a.hist].reverse();
   if (!h.length) return '<h1 style="margin-bottom:24px">Histórico</h1><p class="vazio">Nenhum treino ainda.</p>';
   const mes = a.hist.filter(x => x.data.slice(0, 7) === hojeISO().slice(0, 7)).length;
-  const vol = x => x.itens.reduce((n, i) => n + i.feitas * i.reps * i.carga, 0);
+  const vol = x => x.itens.reduce((n, i) => n + repsDe(i).reduce((t, r) => t + r, 0) * i.carga, 0);
+  const rec = Object.values(recordes(a)).sort((x, y) => y.e - x.e).slice(0, 6);
   return `<h1 style="margin-bottom:24px">Histórico</h1>
     <div class="card row" style="justify-content:space-around;text-align:center;margin-bottom:24px">
       <div><h2 class="num">${a.hist.length}</h2><p class="mut sm">treinos</p></div><div><h2 class="num">${mes}</h2><p class="mut sm">este mês</p></div>
       <div><h2 class="num">${Math.round(a.hist.reduce((n, x) => n + x.min, 0) / 60)}h</h2><p class="mut sm">treinando</p></div></div>
+    ${rec.length ? `<h3 style="margin-bottom:4px">Recordes</h3><p class="mut sm" style="margin-bottom:12px">1RM estimado: a carga que você levantaria uma vez só.</p>
+    <div class="card" style="margin-bottom:24px">${rec.map(p => `<a class="lin" href="#/ex/${p.s}"><div class="grow"><h3>${esc(EX[p.s]?.n || p.s)}</h3><p class="mut sm num">${kgN(p.kg)} kg × ${p.r}</p></div>
+      <div style="text-align:right"><b class="num">${Math.round(p.e)} kg</b><p class="mut sm">1RM</p></div></a>`).join('')}</div>
+    <h3 style="margin-bottom:12px">Treinos</h3>` : ''}
     <div class="card">${h.map(x => `<div class="lin"><span class="bola" style="width:40px;height:40px">${x.ficha}</span>
       <div class="grow"><h3>${esc(a.fichas[x.ficha]?.titulo || 'Treino ' + x.ficha)}</h3><p class="mut sm">${dataBR(x.data)} · ${x.min} min</p></div>
       <span class="mut sm num">${vol(x).toLocaleString('pt-BR')} kg</span></div>`).join('')}</div>`;
@@ -289,7 +353,7 @@ function prof() {
     <h1 style="margin-bottom:24px">Alunos</h1>
     <div class="card">${D.alunos.map(a => { const u = a.hist.at(-1);
       return `<a class="lin" href="#/prof/${a.id}"><span class="bola" style="width:44px;height:44px">${esc(a.nome[0])}</span>
-        <div class="grow"><h3>${esc(a.nome)}</h3><p class="mut sm">${esc(a.objetivo)} · ${u ? 'último treino ' + dataBR(u.data) : 'ainda não treinou'}</p></div><span class="mut">›</span></a>`; }).join('')}</div>
+        <div class="grow"><h3>${esc(a.nome)}</h3><p class="mut sm">${esc(a.objetivo)} · ${u ? 'último treino ' + dataBR(u.data) : 'ainda não treinou'}${ck(a).sono && ck(a).disp ? (leveHoje(a) ? ' · <span style="color:var(--acc)">hoje: modo leve</span>' : ` · hoje: disposição ${ck(a).disp}`) : ''}</p></div><span class="mut">›</span></a>`; }).join('')}</div>
     <button class="btn sec" id="novo" style="margin-top:16px">Novo aluno</button>`;
 }
 let abaProf = 'A';
@@ -307,7 +371,7 @@ function profAluno(id) {
         <button class="ic" data-sobe="${k}" aria-label="Subir" ${k ? '' : 'disabled style="opacity:.3"'}>↑</button><button class="ic" data-tira="${k}" aria-label="Remover">×</button>
         <div class="row sm mut" style="width:100%;gap:8px;flex-wrap:wrap">
           <label class="row" style="gap:8px">Séries <input type="number" min="1" max="10" value="${i.series}" data-campo="series" data-k="${k}"></label>
-          <label class="row" style="gap:8px">Reps <input type="number" min="1" max="50" value="${i.reps}" data-campo="reps" data-k="${k}"></label>
+          <label class="row" style="gap:8px">Reps <input type="number" min="1" max="50" value="${faixa(i)[0]}" data-campo="repsMin" data-k="${k}" aria-label="Repetições mínimas"> a <input type="number" min="1" max="50" value="${i.reps}" data-campo="reps" data-k="${k}" aria-label="Repetições máximas"></label>
           <label class="row" style="gap:8px">Kg <input type="number" min="0" step="2.5" value="${i.carga}" data-campo="carga" data-k="${k}"></label>
           <label class="row" style="gap:8px">Desc. <input type="number" min="15" step="15" value="${i.descanso}" data-campo="descanso" data-k="${k}"></label></div></div>`; }).join('') || '<p class="vazio">Ficha vazia.</p>'}</div>
     <a class="btn" style="margin-top:16px" href="#/prof/${a.id}/add">Adicionar exercício</a>` : ''}`;
@@ -347,14 +411,25 @@ function render() {
 }
 function liga(r) {
   document.querySelectorAll('[data-serie]').forEach(b => b.onclick = () => {
-    const k = +b.dataset.serie, s = +b.dataset.s, it = aluno().fichas[r[1]].itens[k];
-    sessao.feitas[k] = s < (sessao.feitas[k] || 0) ? s : s + 1;
-    if (sessao.feitas[k] > s) descanso(it.descanso); render();
+    const k = +b.dataset.serie, s = +b.dataset.s, it = aluno().fichas[r[1]].itens[k], rs = sessao.rs[k] = sessao.rs[k] || [];
+    if (s < (sessao.feitas[k] || 0)) { sessao.feitas[k] = s; rs.length = s; }
+    else { const rv = sessao.reps[k] ?? it.reps; while (rs.length <= s) rs.push(rv); sessao.feitas[k] = s + 1; descanso(it.descanso); }
+    render();
   });
   document.querySelectorAll('[data-carga]').forEach(b => b.onclick = () => {
     const k = +b.dataset.carga, it = aluno().fichas[r[1]].itens[k];
     sessao.carga[k] = Math.max(0, (sessao.carga[k] ?? it.carga) + +b.dataset.d); render();
   });
+  document.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => {
+    const k = +b.dataset.rep, it = aluno().fichas[r[1]].itens[k];
+    sessao.reps[k] = Math.min(50, Math.max(1, (sessao.reps[k] ?? it.reps) + +b.dataset.d)); render();
+  });
+  document.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => {
+    const a = aluno(), d = hojeISO(); a.checkin = a.checkin || {}; const c = a.checkin[d] = a.checkin[d] || {};
+    c[b.dataset.ck] = +b.dataset.v; if (c.sono && c.disp) editCk = false;
+    Object.keys(a.checkin).sort().slice(0, -60).forEach(x => delete a.checkin[x]); salvar(); render();
+  });
+  if ($('#ckmudar')) $('#ckmudar').onclick = () => { editCk = true; render(); };
   if ($('#fim')) $('#fim').onclick = () => { const res = concluir(r[1]); $('#app').innerHTML = feito(res); nav(); scrollTo(0, 0); };
   const busca = $('#busca');
   if (busca) busca.oninput = () => { filtro.q = busca.value; filtro.n = 40; const p = busca.selectionStart; render(); const b = $('#busca'); b.focus(); b.setSelectionRange(p, p); };
@@ -369,7 +444,8 @@ function liga(r) {
   document.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { abaProf = b.dataset.aba; render(); });
   if ($('#novaficha')) $('#novaficha').onclick = () => { const k = 'ABCDE'.split('').find(x => !a.fichas[x]); a.fichas[k] = { titulo: 'Nova ficha', itens: [] }; abaProf = k; salvar(); render(); };
   if ($('#titulo')) $('#titulo').onchange = e => { f.titulo = e.target.value.trim() || f.titulo; salvar(); };
-  document.querySelectorAll('[data-campo]').forEach(i => i.onchange = () => { f.itens[+i.dataset.k][i.dataset.campo] = Math.max(0, +i.value || 0); salvar(); });
+  document.querySelectorAll('[data-campo]').forEach(i => i.onchange = () => { const it = f.itens[+i.dataset.k]; it[i.dataset.campo] = Math.max(0, +i.value || 0);
+    if (faixa(it)[0] > it.reps || (it.repsMin ?? 0) > it.reps) it.repsMin = it.reps; salvar(); if (i.dataset.campo.startsWith('reps')) render(); });
   document.querySelectorAll('[data-tira]').forEach(b => b.onclick = () => { f.itens.splice(+b.dataset.tira, 1); salvar(); render(); });
   document.querySelectorAll('[data-sobe]').forEach(b => b.onclick = () => { const k = +b.dataset.sobe; [f.itens[k - 1], f.itens[k]] = [f.itens[k], f.itens[k - 1]]; salvar(); render(); });
   if ($('#novo')) $('#novo').onclick = () => { const nome = prompt('Nome do aluno'); if (!nome) return; const id = 'a' + Date.now().toString(36);
