@@ -1,0 +1,4 @@
+*.bak
+prints/
+conferencia.jpg
+__pycache__/
