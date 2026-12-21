@@ -2,3 +2,5 @@
 prints/
 conferencia.jpg
 __pycache__/
+dados/*.json
+*.jpg
