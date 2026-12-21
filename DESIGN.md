@@ -11,3 +11,4 @@ Regras: uma ação principal por tela, em amarelo. O verde só aparece em série
 Crédito obrigatório: "Dados de exercícios: MoveKit, CC BY 4.0" em Exercícios e em Perfil.
 Animações com marca d'água de previews.movekit.com: só no protótipo. Uso real exige o pacote pago.
 Marca: cores tiradas do logo público da Vix Academia (Wellhub, 20/12/2026): preto #0D0D0D, amarelo #FACC33, branco. icone.svg é um redesenho aproximado do "V", não o arquivo oficial.
+Ícones do app: icone.svg (redondo), icone-192/512.png, icone-mascara-512.png (maskable) e apple-touch-icon.png (iPhone), todos gerados do mesmo "V". Logo oficial: só existe a pública de 160 px no Wellhub (baixa qualidade); pedir o arquivo à academia.
