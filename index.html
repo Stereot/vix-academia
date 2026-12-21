@@ -65,6 +65,15 @@ input[type=number]{width:72px;text-align:center}
 @keyframes scan{from{top:4%}to{top:94%}}@media (prefers-reduced-motion:reduce){.scan{animation:none;top:50%}}
 .btn svg{width:22px;height:22px}.btn[disabled]{opacity:.4}
 nav.tab a{min-width:0;white-space:nowrap}
+.av{width:36px;height:36px;font-size:14px;background:#262626;flex:none}
+.post-foto{margin-top:12px;border-radius:8px;overflow:hidden}.post-foto img,.post-foto svg{width:100%;display:block;max-height:360px;object-fit:cover}
+.resumo{display:flex;gap:16px;margin-top:12px;font-size:13px;color:var(--mut)}.resumo b{color:var(--tx);font-size:15px}
+.estrela{width:48px;height:48px;border:0;background:transparent;font-size:30px;color:#3a3a3a;cursor:pointer}.estrela.on{color:var(--acc)}
+.rank .pos{width:32px;text-align:center;color:var(--mut)}.rank.eu{background:rgba(250,204,51,.08);margin:0 -16px;padding:12px 16px}
+.minha-pos{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));margin-top:16px;background:var(--card);border:1px solid var(--acc);border-radius:var(--r);padding:12px 16px}
+.esforco{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.esforco .chip{width:100%;min-width:0}
+textarea{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);background:#0b0d10;color:var(--tx);font:inherit;resize:vertical}
+.barras{display:flex;gap:8px;align-items:flex-end;height:150px}.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}.bar-col i{display:block;width:100%;max-width:28px;border-radius:6px 6px 0 0;min-height:2px}
 .selo{font-size:12px;padding:4px 8px;border-radius:999px;background:rgba(250,204,51,.14);color:#FACC33}
 svg.graf{width:100%;height:120px;display:block}
 @media (min-width:900px){main{padding-top:32px}}
@@ -103,7 +112,7 @@ function exemplo() {
     const dt = new Date(Date.now() - d * DIA), wd = dt.getDay();
     if (![1, 3, 5].includes(wd)) continue;
     const f = ordem[k++ % 3], sem_ = Math.floor((21 - d) / 7);
-    hist.push({ data: isoLocal(dt), ficha: f, min: 48 + (k % 4) * 4,
+    hist.push({ data: isoLocal(dt), ficha: f, min: 48 + (k % 4) * 4, pos: { esforco: 6 + (k % 3), dor: [], energia: 'normal' },
       itens: fichas[f].itens.map((i, j) => { const ruim = sem_ === 2 && j % 2;   // na última semana, metade não chegou ao topo da faixa
         return { s: i.s, carga: Math.max(0, i.carga - (2 - sem_) * (i.carga >= 40 ? 5 : 2)), feitas: i.series, reps: i.reps,
           rs: Array.from({ length: i.series }, (_, x) => ruim ? Math.max(1, i.reps - Math.max(0, x - 1)) : i.reps) }; }) });
@@ -148,7 +157,7 @@ function recordes(a) {
   return b;
 }
 const ck = (a = aluno()) => (a.checkin || {})[hojeISO()] || {};
-const leveHoje = (a = aluno()) => { const c = ck(a); return !!((c.sono && c.sono < 6) || (c.disp && c.disp <= 2)); };
+const leveHoje = (a = aluno()) => { const c = ck(a); return !!((c.sono && c.sono < 6) || (c.disp && c.disp <= 2) || semanaLeve(a)); };
 let editCk = false;
 function checkin(a) {
   const c = ck(a);
@@ -170,6 +179,7 @@ const ICON = {
   ex: '<path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/>',
   perf: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
   prato: '<circle cx="13" cy="12" r="6.5"/><circle cx="13" cy="12" r="3"/><path d="M3 4v4.5a1.5 1.5 0 0 0 3 0V4M4.5 9v11"/>',
+  chat: '<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 10h8M8 13h5"/>',
   camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   grupo: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .6 3.3 2.5 3.8 5.5"/>',
 };
@@ -179,10 +189,10 @@ const dataBR = iso => new Date(iso + 'T12:00').toLocaleDateString('pt-BR', { wee
 const credito = '<p class="credito">Protótipo independente, não oficial. Dados de exercícios: <a href="https://movekit.com" target="_blank" rel="noopener">MoveKit</a>, CC BY 4.0. Animações de demonstração com marca d\'água.</p>';
 
 function nav() {
-  const r = location.hash || '#/';
+  const r = location.hash.startsWith('#/post') ? '#/comunidade' : location.hash || '#/';
   const it = D.modo === 'prof'
-    ? [['#/prof', 'grupo', 'Alunos'], ['#/exercicios', 'ex', 'Exercícios'], ['#/perfil', 'perf', 'Perfil']]
-    : [['#/', 'casa', 'Início'], ['#/alimentacao', 'prato', 'Alimentação'], ['#/historico', 'hist', 'Histórico'], ['#/exercicios', 'ex', 'Exercícios'], ['#/perfil', 'perf', 'Perfil']];
+    ? [['#/prof', 'grupo', 'Alunos'], ['#/comunidade', 'chat', 'Comunidade'], ['#/exercicios', 'ex', 'Exercícios'], ['#/perfil', 'perf', 'Perfil']]
+    : [['#/', 'casa', 'Início'], ['#/alimentacao', 'prato', 'Alimentação'], ['#/comunidade', 'chat', 'Comunidade'], ['#/historico', 'hist', 'Histórico'], ['#/perfil', 'perf', 'Perfil']];
   $('#nav').innerHTML = it.map(([h, i, t]) => `<a href="${h}" class="${(h === '#/' ? r === '#/' : r.startsWith(h)) ? 'on' : ''}">${svg(i)}${t}</a>`).join('');
 }
 const voltar = (h) => `<a class="ic voltar" href="${h}" aria-label="Voltar" style="border:0">‹</a>`;
@@ -201,6 +211,7 @@ function inicio() {
     <p class="mut">Olá, ${esc(a.nome.split(' ')[0])}</p>
     <h1 style="margin-bottom:24px">Treino ${f} hoje</h1>
     ${checkin(a)}
+    ${avisoEsforco(a)}
     <div class="card stack">
       <div><h3>${esc(fc.titulo)}</h3><p class="mut sm num">${fc.itens.length} exercícios · ${series} séries</p></div>
       <div class="row" style="gap:8px">${fc.itens.slice(0, 5).map(i => `<div class="thumb" style="width:56px;height:56px;background-image:url(${POSTER(i.s)})"></div>`).join('')}</div>
@@ -213,13 +224,15 @@ function inicio() {
     <h3 style="margin:24px 0 12px">Suas fichas</h3>
     <div class="stack">${Object.entries(a.fichas).map(([k, v]) => `
       <a class="card row" href="#/ficha/${k}"><span class="bola" style="width:44px;height:44px;font-size:17px">${k}</span>
-        <div class="grow"><h3>${esc(v.titulo)}</h3><p class="mut sm">${v.itens.length} exercícios</p></div><span class="mut">›</span></a>`).join('')}</div>`;
+        <div class="grow"><h3>${esc(v.titulo)}</h3><p class="mut sm">${v.itens.length} exercícios${v.pendente ? ' · <span style="color:var(--acc)">aguardando o professor</span>' : ''}</p></div><span class="mut">›</span></a>`).join('')}</div>
+    <a class="btn sec" href="#/exercicios" style="margin-top:16px">Ver todos os exercícios</a>`;
 }
 
 function ficha(f) {
   const a = aluno(), fc = a.fichas[f];
   if (!fc) return '<p class="vazio">Ficha não encontrada.</p>';
   return `<div class="top">${voltar('#/')}<div><p class="mut sm">Ficha ${f}</p><h2>${esc(fc.titulo)}</h2></div></div>
+    ${fc.pendente ? `<p class="sug up" style="margin:0 0 16px">Copiada do treino de ${esc(fc.origem)}. Aguardando o professor aprovar: confira com ele antes de trocar sua ficha.</p>` : fc.origem ? `<p class="mut sm" style="margin:-12px 0 16px">Treino de ${esc(fc.origem)}, aprovado pelo professor.</p>` : ''}
     <div class="card">${fc.itens.map(i => { const e = EX[i.s] || { n: i.s, m: [] };
       return `<a class="lin" href="#/ex/${i.s}"><div class="thumb" style="background-image:url(${POSTER(i.s)})"></div>
         <div class="grow"><h3>${esc(e.n)}</h3><p class="mut sm num">${i.series} × ${txtFaixa(i)} · ${kg(i.carga)} · descanso ${i.descanso}s</p></div></a>`; }).join('')}</div>
@@ -274,9 +287,9 @@ function concluir(f) {
   if (itens.length) {
     a.hist.push({ data: hojeISO(), ficha: f, min: Math.max(1, Math.round((Date.now() - sessao.inicio) / 60000)), itens });
     fc.itens.forEach((i, k) => { if (sessao.carga[k] != null && sessao.feitas[k]) i.carga = sessao.carga[k]; });   // a carga nova vale para a próxima vez
-    const ks = Object.keys(a.fichas); a.proxima = ks[(ks.indexOf(f) + 1) % ks.length];
+    const ks = Object.keys(a.fichas).filter(k => !a.fichas[k].pendente); a.proxima = ks[(ks.indexOf(f) + 1) % ks.length] || ks[0] || f;
   }
-  const r = { f, series: itens.reduce((n, x) => n + x.feitas, 0), vol: itens.reduce((n, x) => n + repsDe(x).reduce((t, r) => t + r, 0) * x.carga, 0),
+  const r = { f, salvo: itens.length > 0, series: itens.reduce((n, x) => n + x.feitas, 0), vol: itens.reduce((n, x) => n + repsDe(x).reduce((t, r) => t + r, 0) * x.carga, 0),
     novos: itens.length ? Object.values(recordes(a)).filter(p => antes[p.s] && p.e > antes[p.s].e + 0.01) : [], min: Math.max(1, Math.round((Date.now() - sessao.inicio) / 60000)) };
   sessao = null; clearInterval(timer); $('#descanso').innerHTML = ''; document.body.classList.remove('descansando'); salvar();
   return r;
@@ -332,6 +345,7 @@ function historico() {
     <div class="card row" style="justify-content:space-around;text-align:center;margin-bottom:24px">
       <div><h2 class="num">${a.hist.length}</h2><p class="mut sm">treinos</p></div><div><h2 class="num">${mes}</h2><p class="mut sm">este mês</p></div>
       <div><h2 class="num">${Math.round(a.hist.reduce((n, x) => n + x.min, 0) / 60)}h</h2><p class="mut sm">treinando</p></div></div>
+    ${graficoEsforco(a)}
     ${rec.length ? `<h3 style="margin-bottom:4px">Recordes</h3><p class="mut sm" style="margin-bottom:12px">1RM estimado: a carga que você levantaria uma vez só.</p>
     <div class="card" style="margin-bottom:24px">${rec.map(p => `<a class="lin" href="#/ex/${p.s}"><div class="grow"><h3>${esc(EX[p.s]?.n || p.s)}</h3><p class="mut sm num">${kgN(p.kg)} kg × ${p.r}</p></div>
       <div style="text-align:right"><b class="num">${Math.round(p.e)} kg</b><p class="mut sm">1RM</p></div></a>`).join('')}</div>
@@ -366,7 +380,7 @@ function prof() {
     <h1 style="margin-bottom:24px">Alunos</h1>
     <div class="card">${D.alunos.map(a => { const u = a.hist.at(-1);
       return `<a class="lin" href="#/prof/${a.id}"><span class="bola" style="width:44px;height:44px">${esc(a.nome[0])}</span>
-        <div class="grow"><h3>${esc(a.nome)}</h3><p class="mut sm">${esc(a.objetivo)} · ${u ? 'último treino ' + dataBR(u.data) : 'ainda não treinou'}${ck(a).sono && ck(a).disp ? (leveHoje(a) ? ' · <span style="color:var(--acc)">hoje: modo leve</span>' : ` · hoje: disposição ${ck(a).disp}`) : ''}</p></div><span class="mut">›</span></a>`; }).join('')}</div>
+        <div class="grow"><h3>${esc(a.nome)}</h3><p class="mut sm">${esc(a.objetivo)} · ${u ? 'último treino ' + dataBR(u.data) : 'ainda não treinou'}${ck(a).sono && ck(a).disp ? (leveHoje(a) ? ' · <span style="color:var(--acc)">hoje: modo leve</span>' : ` · hoje: disposição ${ck(a).disp}`) : ''}${alertaDor(a) ? ` · <span style="color:#F07A5E">dor ${LOCAIS[alertaDor(a)]}</span>` : ''}${Object.values(a.fichas).some(f => f.pendente) ? ' · <span style="color:var(--acc)">ficha para aprovar</span>' : ''}</p></div><span class="mut">›</span></a>`; }).join('')}</div>
     <button class="btn sec" id="novo" style="margin-top:16px">Novo aluno</button>`;
 }
 let abaProf = 'A';
@@ -375,6 +389,8 @@ function profAluno(id) {
   if (!a.fichas[abaProf]) abaProf = Object.keys(a.fichas)[0] || 'A';
   const f = a.fichas[abaProf];
   return `<div class="top">${voltar('#/prof')}<div><p class="mut sm">${esc(a.objetivo)}</p><h2>${esc(a.nome)}</h2></div></div>
+    ${alertaDor(a) ? `<p class="sug up" style="margin:0 0 12px;border-color:#F07A5E">Dor ${LOCAIS[alertaDor(a)]} nos 2 últimos treinos. Vale conversar com ${esc(a.nome.split(' ')[0])} e ajustar a ficha.</p>` : ''}
+    ${Object.entries(a.fichas).filter(([, x]) => x.pendente).map(([k, x]) => `<div class="card stack" style="margin-bottom:12px;border-color:var(--acc)"><p class="sm">${esc(a.nome.split(' ')[0])} copiou o treino de <b>${esc(x.origem)}</b> da comunidade para a Ficha ${k}.</p><div class="row"><button class="btn" data-aprovar="${k}">Aprovar</button><button class="btn sec" data-ajustar="${k}">Ver e ajustar</button></div></div>`).join('')}
     <div class="chips" style="margin-bottom:16px">${Object.keys(a.fichas).map(k => `<button class="chip ${k === abaProf ? 'on' : ''}" data-aba="${k}">Ficha ${k}</button>`).join('')}
       ${Object.keys(a.fichas).length < 5 ? '<button class="chip" id="novaficha">+ Ficha</button>' : ''}</div>
     ${f ? `<input id="titulo" value="${esc(f.titulo)}" aria-label="Nome da ficha" style="margin-bottom:16px">
@@ -395,6 +411,8 @@ function perfil() {
   return `<h1 style="margin-bottom:24px">Perfil</h1>
     <div class="card stack"><div class="rot"><span class="mut">Aluno</span><select id="quem" style="width:auto">${D.alunos.map(x => `<option value="${x.id}" ${x.id === a.id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></div>
       <div class="rot"><span class="mut">Objetivo</span><span>${esc(a.objetivo)}</span></div></div>
+    <div class="card rot" style="margin-top:16px;align-items:center"><div><p>Modo privado</p><p class="mut sm">Fora do feed e dos rankings da comunidade</p></div><button class="chip g ${a.privado ? 'on' : ''}" id="privado">${a.privado ? 'Ligado' : 'Desligado'}</button></div>
+    <a class="btn sec" href="#/exercicios" style="margin-top:16px">Catálogo de exercícios</a>
     <button class="btn sec" id="modo" style="margin-top:16px">${D.modo === 'prof' ? 'Ver como aluno' : 'Entrar como professor'}</button>
     <button class="btn sec" id="zerar" style="margin-top:12px">Restaurar dados de exemplo</button>
     <p class="mut sm" style="margin-top:24px">Protótipo independente feito para apresentar à Vix Academia. Não é o app oficial da academia. Os dados ficam só neste aparelho.</p>${credito}`;
@@ -572,6 +590,235 @@ function ligaAlim() {
     const a = aluno(), d = hojeISO(); a.refeicoes[d] = a.refeicoes[d].filter(r => r.id !== b.dataset.apagaRef); salvar(); render(); });
 }
 
+// ---------- check-in pós-treino ----------
+const LOCAIS = { Ombro: 'no ombro', Cotovelo: 'no cotovelo', Punho: 'no punho', Lombar: 'na lombar', Quadril: 'no quadril', Joelho: 'no joelho', Tornozelo: 'no tornozelo' };
+let posTreino = null;   // { res, esforco, dor, energia, frase, foto }
+function alertaDor(a) { const ps = a.hist.slice(-2).map(h => (h.pos && h.pos.dor) || []); return ps.length < 2 ? null : ps[0].find(l => ps[1].includes(l)) || null; }
+function esforcoAlto(a) { const es = a.hist.slice(-3).map(h => (h.pos && h.pos.esforco) || 0); return es.length === 3 && es.every(e => e >= 9); }
+const semanaLeve = a => !!(a.semanaLeveAte && hojeISO() <= a.semanaLeveAte);
+function avisoEsforco(a) {
+  if (semanaLeve(a)) return `<div class="card row" style="margin-bottom:16px"><p class="sm grow">Semana leve até ${dataBR(a.semanaLeveAte)}: uma série a menos e sem subir carga.</p><button class="chip g" id="semleve-off">Desligar</button></div>`;
+  if (!esforcoAlto(a)) return '';
+  return `<div class="card stack" style="margin-bottom:16px;border-color:#F07A5E"><h3>Seus últimos 3 treinos foram muito pesados</h3>
+    <p class="mut sm">Você marcou esforço 9 ou 10 nos três. Uma semana mais leve ajuda a recuperar e a voltar mais forte.</p><button class="btn" id="semleve">Fazer uma semana leve</button></div>`;
+}
+function telaPos() {
+  const t = posTreino, r = t.res, a = aluno();
+  const resumo = `<div style="text-align:center;padding-top:16px" class="stack"><div class="bola ok" style="width:56px;height:56px;margin:0 auto;font-size:24px">✓</div><h1>Treino ${r.f} concluído</h1></div>
+    <div class="card row" style="justify-content:space-around;margin-top:16px;text-align:center">
+      <div><h2 class="num">${r.series}</h2><p class="mut sm">séries</p></div><div><h2 class="num">${r.vol.toLocaleString('pt-BR')}</h2><p class="mut sm">kg levantados</p></div><div><h2 class="num">${r.min}</h2><p class="mut sm">minutos</p></div></div>
+    ${r.novos.length ? `<div class="card" style="margin-top:16px;border-color:var(--acc)"><h3 style="margin-bottom:4px">Novo recorde</h3>${r.novos.map(p => `<div class="lin"><div class="grow">${esc(EX[p.s]?.n || p.s)}</div><span class="num">${kgN(p.kg)} kg × ${p.r}</span></div>`).join('')}</div>` : ''}`;
+  if (!r.salvo) return resumo + '<a class="btn" href="#/" style="margin-top:24px">Voltar ao início</a>';
+  return resumo + `<div class="card stack" style="margin-top:16px"><div class="rot"><h3>Como foi?</h3><span class="mut sm">tudo opcional</span></div>
+      <p class="mut sm">Esforço do treino: 1 = muito leve, 10 = máximo</p>
+      <div class="esforco">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => `<button class="chip g n num ${t.esforco === v ? 'on' : ''}" data-esf="${v}">${v}</button>`).join('')}</div>
+      <p class="mut sm">Sentiu dor ou incômodo? Toque no local</p>
+      <div class="chips">${['Nada', ...Object.keys(LOCAIS)].map(l => `<button class="chip g ${l === 'Nada' ? (t.dor && !t.dor.length ? 'on' : '') : t.dor && t.dor.includes(l) ? 'on' : ''}" data-dor="${l}">${l}</button>`).join('')}</div>
+      <p class="mut sm">Energia agora</p>
+      <div class="chips">${[['acabado', 'Acabado'], ['normal', 'Normal'], ['energia', 'Com energia']].map(([k, l]) => `<button class="chip g ${t.energia === k ? 'on' : ''}" data-energia="${k}">${l}</button>`).join('')}</div></div>
+    <div class="card stack" style="margin-top:16px"><h3>Postar na comunidade</h3>
+      ${a.privado ? '<p class="mut sm">Você está no modo privado. Mude no Perfil para postar.</p>' : `
+      <input id="pos-frase" placeholder="Uma frase sobre o treino (opcional)" maxlength="120" value="${esc(t.frase || '')}">
+      <div class="row">${t.foto ? `<img src="${t.foto}" alt="Foto escolhida" style="width:64px;height:64px;object-fit:cover;border-radius:8px"><button class="chip g" id="pos-semfoto">Remover foto</button>`
+        : '<label class="chip g" style="cursor:pointer">Adicionar foto<input type="file" accept="image/*" id="pos-foto" hidden></label>'}</div>
+      <p class="mut sm">O post já leva o resumo: ficha, séries, volume e recordes.</p>`}</div>
+    ${a.privado ? '' : '<button class="btn" id="pos-postar" style="margin-top:16px">Salvar e postar</button>'}
+    <button class="btn ${a.privado ? '' : 'sec'}" id="pos-salvar" style="margin-top:12px">Salvar</button>
+    <button class="btn sec" id="pos-pular" style="margin-top:12px;border-color:transparent">Pular</button>`;
+}
+function salvarPos(postar) {
+  const t = posTreino, a = aluno(), h = a.hist[a.hist.length - 1];
+  if (h && (t.esforco || t.dor || t.energia)) h.pos = { esforco: t.esforco || null, dor: t.dor || [], energia: t.energia || null };
+  if (postar) { const fc = a.fichas[t.res.f];
+    com().posts.push({ id: 'p' + Date.now().toString(36), autorId: a.id, autor: a.nome, data: hojeISO(), ts: Date.now(), frase: (t.frase || '').trim(), titulo: fc ? fc.titulo : 'Treino ' + t.res.f,
+      itens: JSON.parse(JSON.stringify(fc ? fc.itens : [])), resumo: { series: t.res.series, vol: t.res.vol, recordes: t.res.novos.map(p => `${EX[p.s]?.n || p.s} · ${kgN(p.kg)} kg × ${p.r}`) },
+      curtidas: 0, notas: [], comentarios: [], usos: 0, copiavel: true, foto: t.foto || null });
+    comAba = 'feed'; comFiltro = 'recentes'; }
+  posTreino = null; salvar(); location.hash = postar ? '#/comunidade' : '#/';
+}
+function graficoEsforco(a) {
+  const seg = new Date(inicioPer(0) + 'T12:00'), ws = [];
+  for (let i = 5; i >= 0; i--) { const s = new Date(seg.getTime() - i * 7 * DIA), ini = isoLocal(s), fim = isoLocal(new Date(s.getTime() + 7 * DIA));
+    const es = a.hist.filter(h => h.data >= ini && h.data < fim && h.pos && h.pos.esforco).map(h => h.pos.esforco);
+    ws.push({ l: ini.slice(8) + '/' + ini.slice(5, 7), v: es.length ? es.reduce((x, y) => x + y, 0) / es.length : 0 }); }
+  if (!ws.some(x => x.v)) return '';
+  return `<h3 style="margin-bottom:4px">Esforço por semana</h3><p class="mut sm" style="margin-bottom:12px">Média do esforço que você marcou ao terminar o treino (1 a 10).</p>
+    <div class="card" style="margin-bottom:24px"><div class="barras">${ws.map(x => `<div class="bar-col"><span class="num sm">${x.v ? x.v.toFixed(1).replace('.', ',') : ''}</span><i style="height:${x.v * 8}%;background:${x.v >= 8.5 ? '#F07A5E' : 'var(--acc)'}"></i><span class="mut sm num">${x.l}</span></div>`).join('')}</div></div>`;
+}
+
+// ---------- comunidade (SIMULADA: pessoas, posts e números de exemplo, só neste aparelho) ----------
+const MEMBROS = [
+  { nome: 'Diego Rocha', r: { freq: [4, 15], seq: [6, 6], evo: [3, 9], vol: [21400, 78300], rec: [2, 6] } },
+  { nome: 'Carla Mendes', r: { freq: [5, 17], seq: [9, 9], evo: [2, 6], vol: [12900, 44100], rec: [1, 3] } },
+  { nome: 'Júlia Pires', r: { freq: [3, 8], seq: [1, 1], evo: [8, 21], vol: [6100, 15800], rec: [3, 9] } },
+  { nome: 'Rafael Torres', r: { freq: [2, 11], seq: [3, 3], evo: [1, 4], vol: [16800, 69500], rec: [0, 2] } },
+  { nome: 'Marina Costa', r: { freq: [4, 13], seq: [4, 4], evo: [5, 12], vol: [9800, 36200], rec: [2, 5] } },
+  { nome: 'Pedro Alves', r: { freq: [1, 6], seq: [0, 0], evo: [0, 7], vol: [3500, 19900], rec: [0, 1] } },
+  { nome: 'Lucas Viana', r: { freq: [3, 10], seq: [2, 2], evo: [4, 10], vol: [11200, 40600], rec: [1, 4] } },
+];
+function com() {
+  if (D.com) return D.com;
+  const p = (id, autor, dias, frase, titulo, itens, series, vol, recordes, curtidas, notas, comentarios, usos, copiavel, foto = null) =>
+    ({ id, autorId: 'ex-' + id, autor, data: isoLocal(new Date(Date.now() - dias * DIA)), ts: Date.now() - dias * DIA - 3600e3, frase, titulo, itens, resumo: { series, vol, recordes }, curtidas, notas, comentarios, usos, copiavel, foto });
+  D.com = {
+    posts: [
+      p('p1', 'Diego Rocha', 0, 'Perna destruída, mas bati recorde no agachamento!', 'Pernas pesado', [item('barbell-squat', 5, 5, 80, 150), item('machine-leg-press', 4, 10, 180, 90), item('seated-leg-curl', 3, 12, 45), item('calf-raise-seated', 4, 15, 40, 45)],
+        16, 13220, ['Agachamento livre com barra · 80 kg × 5'], 14, [5, 5, 4, 5, 4], [{ autor: 'Carla Mendes', txt: 'Que pernada! Parabéns pelo recorde.' }, { autor: 'Lucas Viana', txt: 'Vou copiar esse leg press.' }], 7, true),
+      p('p2', 'Carla Mendes', 1, 'Costas em 40 minutos antes do trabalho.', 'Costas expresso', [item('lat-pulldown', 4, 10, 50), item('machine-seated-cable-row', 3, 12, 45), item('dumbbell-hammer-curl', 3, 12, 12)],
+        10, 4052, [], 9, [4, 5, 5], [{ autor: 'Júlia Pires', txt: 'Perfeito para quem tem pouco tempo.' }], 3, true),
+      p('p3', 'Júlia Pires', 2, 'Primeira semana completa: 3 de 3!', 'Corpo todo iniciante', [item('barbell-squat', 3, 12, 20), item('barbell-bench-press', 3, 12, 20), item('lat-pulldown', 3, 12, 30), item('crunches', 3, 15, 0, 45)],
+        12, 2520, ['Supino reto com barra · 20 kg × 12'], 22, [5, 5, 5, 4, 5, 5], [{ autor: 'Diego Rocha', txt: 'Bem-vinda ao time!' }, { autor: 'Marina Costa', txt: 'Constância é tudo.' }], 12, true, 'acai'),
+      p('p4', 'Rafael Torres', 3, 'Peito e tríceps com volume alto hoje.', 'Peito e tríceps', [item('barbell-bench-press', 5, 8, 70), item('cable-pec-fly', 4, 12, 20), item('cable-rope-pushdown', 4, 12, 25)],
+        13, 4960, [], 6, [3, 4], [], 0, false),
+    ],
+    avisos: [
+      { id: 'v1', data: hojeISO(), autor: 'Vix Academia', txt: 'Fim de ano: nos dias 24 e 31 abrimos das 6h às 13h.' },
+      { id: 'v2', data: hojeISO(), autor: 'Vix Academia', txt: 'Dias 25/12 e 1º/01: academia fechada.' },
+      { id: 'v3', data: isoLocal(new Date(Date.now() - 2 * DIA)), autor: 'Vix Academia', txt: 'Sábado tem aulão de fit dance às 9h. Traga um amigo!' },
+    ],
+    desafio: { meta: 12, participantes: 38 },
+  };
+  salvar(); return D.com;
+}
+let comAba = 'feed', comFiltro = 'recentes', rkMet = 'freq', rkPer = 1;   // rkPer: 0 semana, 1 mês
+const av = n => `<span class="bola av">${esc(n[0])}</span>`;
+const estrelas = m => [0, 1, 2, 3, 4].map(i => `<span style="color:${i < Math.round(m) ? 'var(--acc)' : '#3a3a3a'}">★</span>`).join('');
+function notaDe(p) { const ns = p.notas.concat(p.minha ? [p.minha] : []); return ns.length ? [ns.reduce((x, y) => x + y, 0) / ns.length, ns.length] : [0, 0]; }
+const virg = n => n.toFixed(1).replace('.', ',');
+function cartaoPost(p, inteiro) {
+  const [m, n] = notaDe(p), meu = p.autorId === aluno().id;
+  return `<div class="card post">
+    <div class="row">${av(p.autor)}<div class="grow"><h3>${esc(p.autor)}</h3><p class="mut sm">${dataBR(p.data)} · ${esc(p.titulo)}</p></div></div>
+    ${p.frase ? `<p style="margin-top:12px">${esc(p.frase)}</p>` : ''}
+    ${p.foto ? `<div class="post-foto">${p.foto.startsWith('data:') ? `<img src="${p.foto}" alt="Foto do treino">` : fotoSvg(p.foto)}</div>` : ''}
+    <div class="resumo num"><span><b>${p.resumo.series}</b> ${p.resumo.series === 1 ? 'série' : 'séries'}</span><span><b>${n0(p.resumo.vol)}</b> kg</span><span><b>${p.itens.length}</b> exercícios</span></div>
+    ${p.resumo.recordes.map(t => `<p class="sm" style="color:var(--acc);margin-top:6px">Novo recorde: ${esc(t)}</p>`).join('')}
+    ${inteiro ? `<div style="margin-top:12px;padding:8px 12px;border-radius:8px;background:#0b0d10">${p.itens.map(i => `<div class="rot sm" style="padding:6px 0"><span>${esc(EX[i.s]?.n || i.s)}</span><span class="mut num" style="white-space:nowrap">${i.series} × ${txtFaixa(i)}${i.carga ? ' · ' + kg(i.carga) : ''}</span></div>`).join('')}</div>` : ''}
+    <div class="row sm" style="margin-top:12px;gap:8px;flex-wrap:wrap">
+      <button class="chip g ${p.curti ? 'on' : ''}" data-curtir="${p.id}" aria-label="Curtir">♥ ${p.curtidas + (p.curti ? 1 : 0)}</button>
+      <a class="chip g" href="#/post/${p.id}" aria-label="Avaliar">${n ? estrelas(m) + `<span class="num" style="margin-left:6px">${virg(m)}</span>` : 'Avaliar'}</a>
+      <a class="chip g" href="#/post/${p.id}">${p.comentarios.length} ${p.comentarios.length === 1 ? 'comentário' : 'comentários'}</a>
+      <span class="mut grow" style="text-align:right">${p.usos ? `usado por ${p.usos}` : ''}</span></div>
+    ${meu ? '' : p.copiavel ? `<button class="btn sec" data-usar="${p.id}" style="margin-top:12px">Usar este treino</button>` : '<p class="mut sm" style="margin-top:12px">O autor não liberou a cópia deste treino.</p>'}
+  </div>`;
+}
+function comunidade() {
+  const c = com(), a = aluno();
+  const topo = `<div class="top" style="justify-content:space-between"><h1>Comunidade</h1><span class="selo">Demonstração</span></div>
+    <div class="chips" style="margin-bottom:16px">${[['feed', 'Feed'], ['rank', 'Rankings'], ['avisos', 'Desafio e avisos']].map(([k, l]) => `<button class="chip g ${comAba === k ? 'on' : ''}" data-comaba="${k}">${l}</button>`).join('')}</div>`;
+  let corpo;
+  if (comAba === 'rank') corpo = rankings(a);
+  else if (comAba === 'avisos') corpo = avisos(c);
+  else { const ps = [...c.posts].sort((x, y) => comFiltro === 'nota' ? notaDe(y)[0] - notaDe(x)[0] || notaDe(y)[1] - notaDe(x)[1] : y.ts - x.ts);
+    corpo = `<div class="chips" style="margin-bottom:12px">${[['recentes', 'Recentes'], ['nota', 'Mais bem avaliados']].map(([k, l]) => `<button class="chip ${comFiltro === k ? 'on' : ''}" data-comfiltro="${k}">${l}</button>`).join('')}</div>
+      ${a.privado ? '<p class="sug" style="margin:0 0 12px">Você está no modo privado: seus treinos não aparecem no feed nem nos rankings.</p>' : ''}
+      <div class="stack">${ps.map(p => cartaoPost(p)).join('')}</div>`; }
+  return topo + corpo + '<p class="credito">Comunidade simulada: pessoas, posts e números de exemplo, só neste aparelho. Na versão real: login, moderação pela academia e botão de denunciar.</p>';
+}
+function postTela(id) {
+  const p = com().posts.find(x => x.id === id); if (!p) return '<p class="vazio">Post não encontrado.</p>';
+  const meu = p.autorId === aluno().id, [m, n] = notaDe(p);
+  return `<div class="top">${voltar('#/comunidade')}<div><p class="mut sm">Comunidade</p><h2>Treino de ${esc(p.autor.split(' ')[0])}</h2></div></div>
+    ${cartaoPost(p, true)}
+    ${meu ? `<div class="card rot" style="margin-top:16px;align-items:center"><span class="sm">Permitir que outros alunos copiem este treino</span><button class="chip g ${p.copiavel ? 'on' : ''}" id="copiavel">${p.copiavel ? 'Ligado' : 'Desligado'}</button></div>`
+      : `<div class="card stack" style="margin-top:16px"><h3>Sua avaliação</h3><div class="row" style="gap:0">${[1, 2, 3, 4, 5].map(v => `<button class="estrela ${p.minha >= v ? 'on' : ''}" data-nota="${v}" aria-label="${v} de 5">★</button>`).join('')}</div>
+        <p class="mut sm">${n ? `Média ${virg(m)} · ${n} ${n === 1 ? 'avaliação' : 'avaliações'}` : 'Ainda sem avaliações'}</p></div>`}
+    <h3 style="margin:24px 0 12px">Comentários</h3>
+    <div class="card">${p.comentarios.map(k => `<div class="lin" style="align-items:flex-start">${av(k.autor)}<div class="grow"><p class="sm"><b>${esc(k.autor)}</b></p><p class="sm">${esc(k.txt)}</p></div></div>`).join('') || '<p class="mut sm">Seja o primeiro a comentar.</p>'}
+      <div class="row" style="margin-top:12px"><input id="coment" placeholder="Escreva um comentário" maxlength="140" aria-label="Comentário"><button class="ic" id="coment-env" aria-label="Enviar comentário" style="border-color:var(--acc);color:var(--acc)">›</button></div></div>`;
+}
+const MET = { freq: 'Frequência', seq: 'Sequência', evo: 'Evolução', vol: 'Volume', rec: 'Recordes' };
+function inicioPer(per) { const d = new Date(); if (per === 0) d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); else d.setDate(1); return isoLocal(d); }
+function meusNumeros(a, per) {
+  const ini = inicioPer(per), hs = a.hist.filter(h => h.data >= ini);
+  const vol = hs.reduce((n, h) => n + h.itens.reduce((t, i) => t + repsDe(i).reduce((x, y) => x + y, 0) * i.carga, 0), 0);
+  const cont = s => { const i0 = isoLocal(s), i1 = isoLocal(new Date(s.getTime() + 7 * DIA)); return a.hist.filter(h => h.data >= i0 && h.data < i1).length; };
+  let s = new Date(inicioPer(0) + 'T12:00'), seq = cont(s) >= 3 ? 1 : 0; s = new Date(s.getTime() - 7 * DIA);
+  while (cont(s) >= 3 && seq < 99) { seq++; s = new Date(s.getTime() - 7 * DIA); }
+  const prim = {}, ult = {}; hs.forEach(h => h.itens.forEach(i => { if (!i.carga) return; if (!(i.s in prim)) prim[i.s] = i.carga; ult[i.s] = i.carga; }));
+  const ks = Object.keys(prim), evo = ks.length ? Math.round(ks.reduce((n, k) => n + (ult[k] / prim[k] - 1) * 100, 0) / ks.length) : 0;
+  let rec = 0; const best = {};
+  a.hist.forEach(h => h.itens.forEach(i => { if (!i.carga) return; const e = Math.max(...repsDe(i).map(r => rm1(i.carga, r)));
+    if (best[i.s] && e > best[i.s] + 0.01 && h.data >= ini) rec++; if (!best[i.s] || e > best[i.s]) best[i.s] = e; }));
+  return { freq: hs.length, seq, evo, vol, rec };
+}
+function rankings(a) {
+  const lista = MEMBROS.map(m => ({ nome: m.nome, v: m.r[rkMet][rkMet === 'seq' ? 0 : rkPer] })), eu = meusNumeros(a, rkPer)[rkMet];
+  if (!a.privado) lista.push({ nome: a.nome, v: eu, eu: true });
+  lista.sort((x, y) => y.v - x.v || (x.eu ? -1 : 1));
+  const pos = lista.findIndex(x => x.eu) + 1, un = { freq: ['treino', 'treinos'], seq: ['semana', 'semanas'], rec: ['recorde', 'recordes'] };
+  const fmt = v => rkMet === 'vol' ? n0(v) + ' kg' : rkMet === 'evo' ? `+${v}%` : `${v} ${un[rkMet][v === 1 ? 0 : 1]}`;
+  const nota = { freq: 'O ranking principal conta presença, não força: é justo para quem está começando.', seq: 'Semanas seguidas com a meta de 3 treinos batida.',
+    evo: 'Quanto a carga subiu no período, em média. Quem está começando também pode liderar.', vol: 'Total de kg levantados. Favorece quem já levanta mais peso.', rec: 'Quantos recordes pessoais cada um bateu no período.' }[rkMet];
+  return `<div class="chips scroll" style="margin-bottom:8px">${Object.entries(MET).map(([k, l]) => `<button class="chip g ${rkMet === k ? 'on' : ''}" data-rkmet="${k}">${l}</button>`).join('')}</div>
+    ${rkMet === 'seq' ? '' : `<div class="chips" style="margin-bottom:8px">${['Semana', 'Mês'].map((l, i) => `<button class="chip ${rkPer === i ? 'on' : ''}" data-rkper="${i}">${l}</button>`).join('')}</div>`}
+    <p class="mut sm" style="margin-bottom:12px">${nota}</p>
+    <div class="card">${lista.map((x, i) => `<div class="lin rank ${x.eu ? 'eu' : ''}"><b class="num pos">${i + 1}º</b>${av(x.nome)}<div class="grow">${esc(x.nome)}${x.eu ? ' <span class="mut sm">(você)</span>' : ''}</div><b class="num">${fmt(x.v)}</b></div>`).join('')}</div>
+    <div class="minha-pos">${a.privado ? 'Você está fora do ranking (modo privado). <a href="#/perfil" style="color:var(--acc)">Mudar no Perfil</a>' : `Você: <b>${pos}º lugar</b> · ${fmt(eu)}`}</div>`;
+}
+function avisos(c) {
+  const a = aluno(), mes = new Date().toLocaleDateString('pt-BR', { month: 'long' }), feitos = meusNumeros(a, 1).freq, meta = c.desafio.meta;
+  return `<div class="card stack" style="border-color:var(--acc)"><span class="selo" style="align-self:flex-start">Desafio do mês</span><h2>${meta} treinos em ${mes}</h2>
+      <div class="barra" style="height:8px"><i style="width:${Math.min(100, (feitos / meta) * 100)}%"></i></div>
+      <div class="rot sm"><span class="num">${D.modo === 'prof' ? '' : `Você: ${feitos} de ${meta}`}</span><span class="mut">${c.desafio.participantes} alunos participando</span></div>
+      ${D.modo === 'prof' ? '' : `<p class="mut sm">${feitos >= meta ? 'Desafio cumprido!' : `Faltam ${meta - feitos} ${meta - feitos === 1 ? 'treino' : 'treinos'}.`}</p>`}</div>
+    <h3 style="margin:24px 0 12px">Avisos da academia</h3>
+    ${D.modo === 'prof' ? '<div class="card stack" style="margin-bottom:12px"><textarea id="aviso-txt" rows="3" placeholder="Escreva um aviso para os alunos" aria-label="Novo aviso"></textarea><button class="btn" id="aviso-pub">Publicar aviso</button></div>' : ''}
+    <div class="card">${c.avisos.map(v => `<div class="lin" style="align-items:flex-start"><img src="icone.svg" alt="" style="width:36px;height:36px;flex:none"><div class="grow"><p>${esc(v.txt)}</p><p class="mut sm">${esc(v.autor)} · ${dataBR(v.data)}</p></div>${D.modo === 'prof' ? `<button class="ic" data-tira-aviso="${v.id}" aria-label="Apagar aviso">×</button>` : ''}</div>`).join('') || '<p class="mut sm">Nenhum aviso.</p>'}</div>
+    <p class="mut sm" style="margin-top:8px">Avisos de exemplo.</p>`;
+}
+function fotoReduzida(arq, cb) {
+  const img = new Image(), url = URL.createObjectURL(arq);
+  img.onload = () => { const k = Math.min(1, 720 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url); cb(c.toDataURL('image/jpeg', 0.75)); };
+  img.onerror = () => { URL.revokeObjectURL(url); alert('Não consegui abrir essa imagem.'); };
+  img.src = url;
+}
+function ligaCom(r) {
+  const a = aluno();
+  // pós-treino
+  document.querySelectorAll('[data-esf]').forEach(b => b.onclick = () => { posTreino.esforco = posTreino.esforco === +b.dataset.esf ? null : +b.dataset.esf; render(); });
+  document.querySelectorAll('[data-dor]').forEach(b => b.onclick = () => { const l = b.dataset.dor, t = posTreino;
+    if (l === 'Nada') t.dor = t.dor && !t.dor.length ? null : []; else { t.dor = (t.dor || []).includes(l) ? t.dor.filter(x => x !== l) : [...(t.dor || []), l]; } render(); });
+  document.querySelectorAll('[data-energia]').forEach(b => b.onclick = () => { posTreino.energia = posTreino.energia === b.dataset.energia ? null : b.dataset.energia; render(); });
+  if ($('#pos-frase')) $('#pos-frase').oninput = e => { posTreino.frase = e.target.value; };
+  if ($('#pos-foto')) $('#pos-foto').onchange = e => { const f = e.target.files[0]; if (f) fotoReduzida(f, url => { posTreino.foto = url; render(); }); };
+  if ($('#pos-semfoto')) $('#pos-semfoto').onclick = () => { posTreino.foto = null; render(); };
+  if ($('#pos-postar')) $('#pos-postar').onclick = () => salvarPos(true);
+  if ($('#pos-salvar')) $('#pos-salvar').onclick = () => salvarPos(false);
+  if ($('#pos-pular')) $('#pos-pular').onclick = () => { posTreino = null; location.hash = '#/'; };
+  if ($('#semleve')) $('#semleve').onclick = () => { a.semanaLeveAte = isoLocal(new Date(Date.now() + 6 * DIA)); salvar(); render(); };
+  if ($('#semleve-off')) $('#semleve-off').onclick = () => { delete a.semanaLeveAte; salvar(); render(); };
+  // comunidade
+  const post = id => com().posts.find(x => x.id === id);
+  document.querySelectorAll('[data-comaba]').forEach(b => b.onclick = () => { comAba = b.dataset.comaba; render(); });
+  document.querySelectorAll('[data-comfiltro]').forEach(b => b.onclick = () => { comFiltro = b.dataset.comfiltro; render(); });
+  document.querySelectorAll('[data-rkmet]').forEach(b => b.onclick = () => { rkMet = b.dataset.rkmet; render(); });
+  document.querySelectorAll('[data-rkper]').forEach(b => b.onclick = () => { rkPer = +b.dataset.rkper; render(); });
+  document.querySelectorAll('[data-curtir]').forEach(b => b.onclick = () => { const p = post(b.dataset.curtir); p.curti = !p.curti; salvar(); render(); });
+  document.querySelectorAll('[data-nota]').forEach(b => b.onclick = () => { post(r[1]).minha = +b.dataset.nota; salvar(); render(); });
+  if ($('#coment-env')) $('#coment-env').onclick = () => { const t = $('#coment').value.trim(); if (!t) return; post(r[1]).comentarios.push({ autor: a.nome, txt: t }); salvar(); render(); };
+  if ($('#copiavel')) $('#copiavel').onclick = () => { const p = post(r[1]); p.copiavel = !p.copiavel; salvar(); render(); };
+  document.querySelectorAll('[data-usar]').forEach(b => b.onclick = () => {
+    const p = post(b.dataset.usar);
+    if (!confirm(`Confira com o professor antes de trocar sua ficha.\n\nCopiar "${p.titulo}", de ${p.autor}, como uma ficha nova? Ela fica aguardando a aprovação do professor.`)) return;
+    const k = 'ABCDE'.split('').find(x => !a.fichas[x]);
+    if (!k) { alert('Você já tem 5 fichas. Peça ao professor para liberar espaço.'); return; }
+    a.fichas[k] = { titulo: p.titulo, itens: JSON.parse(JSON.stringify(p.itens)), origem: p.autor, pendente: true };
+    p.usos++; salvar(); location.hash = '#/ficha/' + k;
+  });
+  if ($('#aviso-pub')) $('#aviso-pub').onclick = () => { const t = $('#aviso-txt').value.trim(); if (!t) return;
+    com().avisos.unshift({ id: 'v' + Date.now().toString(36), data: hojeISO(), autor: 'Professor · Vix Academia', txt: t }); salvar(); render(); };
+  document.querySelectorAll('[data-tira-aviso]').forEach(b => b.onclick = () => { const c = com(); c.avisos = c.avisos.filter(v => v.id !== b.dataset.tiraAviso); salvar(); render(); });
+  // professor: aprovar ficha copiada
+  const al = r[0] === 'prof' && r[1] ? aluno(r[1]) : null;
+  document.querySelectorAll('[data-aprovar]').forEach(b => b.onclick = () => { const f = al.fichas[b.dataset.aprovar]; f.pendente = false; salvar(); render(); });
+  document.querySelectorAll('[data-ajustar]').forEach(b => b.onclick = () => { abaProf = b.dataset.ajustar; render(); });
+  // perfil
+  if ($('#privado')) $('#privado').onclick = () => { a.privado = !a.privado; salvar(); render(); };
+}
+
 // ---------- rotas e eventos ----------
 function render() {
   const r = (location.hash || '#/').slice(1).split('/').filter(Boolean);
@@ -583,6 +830,9 @@ function render() {
   else if (r[0] === 'historico') h = historico();
   else if (r[0] === 'exercicios') h = exercicios();
   else if (r[0] === 'perfil') h = perfil();
+  else if (r[0] === 'comunidade') h = comunidade();
+  else if (r[0] === 'post') h = postTela(r[1]);
+  else if (r[0] === 'pos') h = posTreino ? telaPos() : inicio();
   else if (r[0] === 'alimentacao') h = r[1] === 'foto' ? galeria() : r[1] === 'confere' ? confere() : alimentacao();
   else if (r[0] === 'prof' && r[2] === 'add') { const a = aluno(r[1]); h = exercicios({ f: abaProf, nome: a.fichas[abaProf]?.titulo || '', volta: '#/prof/' + r[1], aluno: r[1] }); }
   else if (r[0] === 'prof' && r[1]) h = profAluno(r[1]);
@@ -597,6 +847,7 @@ function render() {
 }
 function liga(r) {
   ligaAlim();
+  ligaCom(r);
   document.querySelectorAll('[data-serie]').forEach(b => b.onclick = () => {
     const k = +b.dataset.serie, s = +b.dataset.s, it = aluno().fichas[r[1]].itens[k], rs = sessao.rs[k] = sessao.rs[k] || [];
     if (s < (sessao.feitas[k] || 0)) { sessao.feitas[k] = s; rs.length = s; }
@@ -617,7 +868,7 @@ function liga(r) {
     Object.keys(a.checkin).sort().slice(0, -60).forEach(x => delete a.checkin[x]); salvar(); render();
   });
   if ($('#ckmudar')) $('#ckmudar').onclick = () => { editCk = true; render(); };
-  if ($('#fim')) $('#fim').onclick = () => { const res = concluir(r[1]); $('#app').innerHTML = feito(res); nav(); scrollTo(0, 0); };
+  if ($('#fim')) $('#fim').onclick = () => { posTreino = { res: concluir(r[1]) }; location.hash = '#/pos'; };
   const busca = $('#busca');
   if (busca) busca.oninput = () => { filtro.q = busca.value; filtro.n = 40; const p = busca.selectionStart; render(); const b = $('#busca'); b.focus(); b.setSelectionRange(p, p); };
   document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { filtro.m = b.dataset.m; filtro.n = 40; render(); });
