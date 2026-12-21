@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0D0D0D">
+<script>try{var _t=(JSON.parse(localStorage.getItem("vix-academia-v1"))||{}).tema||"auto";if(_t==="claro"||(_t==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.dataset.tema="claro"}catch(e){}</script>
 <meta name="robots" content="noindex">
 <title>Vix Academia</title>
 <link rel="manifest" href="manifest.json">
@@ -11,7 +12,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Vix">
 <style>
-:root{--bg:#0D0D0D;--card:#171717;--line:#2A2A2A;--tx:#F2F4F7;--mut:#9AA3AF;--acc:#FACC33;--acc-tx:#141414;--ok:#3DDC97;--r:10px}
+:root{--bg:#0D0D0D;--card:#171717;--line:#2A2A2A;--tx:#F2F4F7;--mut:#9AA3AF;--acc:#FACC33;--acc-tx:#141414;--ok:#3DDC97;--r:10px;--acc-txt:#FACC33;--acc-bg:rgba(250,204,51,.14);--fundo2:#0b0d10;--erro:var(--erro);--nav:rgba(13,13,13,.96);--off:#3a3a3a;--av:#262626;--estrela:#FACC33;--graf:#FACC33;color-scheme:dark}
+:root[data-tema=claro]{--bg:#F6F5F1;--card:#FFFFFF;--line:#E3E1DA;--tx:#141414;--mut:#5C636C;--acc:#FACC33;--acc-tx:#141414;--ok:#3DDC97;--acc-txt:#7A5A00;--acc-bg:rgba(250,204,51,.28);--fundo2:#F1F0EB;--erro:#B5391C;--nav:rgba(255,255,255,.96);--off:#D6D4CE;--av:#ECEAE4;--estrela:#E0A400;--graf:#C99700;color-scheme:light}
+.graf polyline{stroke:var(--graf)}.graf circle{stroke:var(--graf);fill:var(--card)}.graf circle.ult{fill:var(--graf)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
@@ -25,13 +28,13 @@ h1{font-size:30px;line-height:1.15;font-weight:700}h2{font-size:22px;font-weight
 .btn.sec{background:transparent;border:1px solid var(--line);color:var(--tx)}
 .ic{width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--tx);font-size:20px;cursor:pointer;display:grid;place-items:center;flex:none}
 .chip{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line);color:var(--mut);font-size:13px;background:transparent;cursor:pointer;white-space:nowrap}
-.chip.on{border-color:var(--acc);color:var(--tx);background:rgba(250,204,51,.14)}
+.chip.on{border-color:var(--acc);color:var(--tx);background:var(--acc-bg)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.scroll{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
-.thumb{width:64px;height:64px;border-radius:8px;background:#0b0d10 center/cover;flex:none}
+.thumb{width:64px;height:64px;border-radius:8px;background:var(--fundo2) center/cover;flex:none}
 a{color:inherit;text-decoration:none}
 .top{display:flex;align-items:center;gap:12px;margin-bottom:24px}
 .voltar{margin-left:-8px}
-nav.tab{position:fixed;left:0;right:0;bottom:0;background:rgba(13,13,13,.96);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tab{position:fixed;left:0;right:0;bottom:0;background:var(--nav);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav.tab a{flex:1;max-width:140px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 8px;font-size:12px;color:var(--mut)}
 nav.tab a.on{color:var(--tx)}nav.tab svg{width:24px;height:24px}
 .dias{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;text-align:center}
@@ -45,8 +48,8 @@ nav.tab a.on{color:var(--tx)}nav.tab svg{width:24px;height:24px}
 .desc{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;justify-content:center;padding:0 16px 8px;z-index:6}
 .desc .card{width:100%;max-width:528px;display:flex;align-items:center;gap:16px;border-color:var(--acc)}
 .barra{height:4px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:8px}.barra i{display:block;height:100%;background:var(--acc)}
-video,.poster{width:100%;aspect-ratio:1/1;border-radius:var(--r);background:#0b0d10 center/cover;display:block;object-fit:cover}
-input,select{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:#0b0d10;color:var(--tx);font:inherit;font-size:16px}
+video,.poster{width:100%;aspect-ratio:1/1;border-radius:var(--r);background:var(--fundo2) center/cover;display:block;object-fit:cover}
+input,select{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--fundo2);color:var(--tx);font:inherit;font-size:16px}
 input[type=number]{width:72px;text-align:center}
 .lin{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.lin:last-child{border:0}
 .rot{display:flex;justify-content:space-between;gap:16px}
@@ -54,7 +57,7 @@ input[type=number]{width:72px;text-align:center}
 .vazio{padding:32px 16px;text-align:center;color:var(--mut)}
 .marca{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.02em}
 .marca img{width:32px;height:32px;display:block}
-.sug{margin-top:12px;padding:8px 12px;border-radius:8px;background:#0b0d10;border:1px solid var(--line);font-size:13px;color:var(--mut)}.sug.up{border-color:rgba(250,204,51,.55);color:var(--tx)}
+.sug{margin-top:12px;padding:8px 12px;border-radius:8px;background:var(--fundo2);border:1px solid var(--line);font-size:13px;color:var(--mut)}.sug.up{border-color:rgba(250,204,51,.55);color:var(--tx)}
 .chip.g{min-height:44px;justify-content:center}.chip.n{min-width:44px}
 .grade{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .foto{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px;color:var(--tx);font:inherit;cursor:pointer;text-align:left}
@@ -65,16 +68,17 @@ input[type=number]{width:72px;text-align:center}
 @keyframes scan{from{top:4%}to{top:94%}}@media (prefers-reduced-motion:reduce){.scan{animation:none;top:50%}}
 .btn svg{width:22px;height:22px}.btn[disabled]{opacity:.4}
 nav.tab a{min-width:0;white-space:nowrap}
-.av{width:36px;height:36px;font-size:14px;background:#262626;flex:none}
+.av{width:36px;height:36px;font-size:14px;background:var(--av);flex:none}
 .post-foto{margin-top:12px;border-radius:8px;overflow:hidden}.post-foto img,.post-foto svg{width:100%;display:block;max-height:360px;object-fit:cover}
 .resumo{display:flex;gap:16px;margin-top:12px;font-size:13px;color:var(--mut)}.resumo b{color:var(--tx);font-size:15px}
-.estrela{width:48px;height:48px;border:0;background:transparent;font-size:30px;color:#3a3a3a;cursor:pointer}.estrela.on{color:var(--acc)}
+.estrela{width:48px;height:48px;border:0;background:transparent;font-size:30px;color:var(--off);cursor:pointer}.estrela.on{color:var(--estrela)}
 .rank .pos{width:32px;text-align:center;color:var(--mut)}.rank.eu{background:rgba(250,204,51,.08);margin:0 -16px;padding:12px 16px}
 .minha-pos{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));margin-top:16px;background:var(--card);border:1px solid var(--acc);border-radius:var(--r);padding:12px 16px}
 .esforco{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.esforco .chip{width:100%;min-width:0}
-textarea{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);background:#0b0d10;color:var(--tx);font:inherit;font-size:16px;resize:vertical}
+textarea{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);background:var(--fundo2);color:var(--tx);font:inherit;font-size:16px;resize:vertical}
 .barras{display:flex;gap:8px;align-items:flex-end;height:150px}.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}.bar-col i{display:block;width:100%;max-width:28px;border-radius:6px 6px 0 0;min-height:2px}
-.selo{font-size:12px;padding:4px 8px;border-radius:999px;background:rgba(250,204,51,.14);color:#FACC33}
+.btn:disabled{opacity:.4;cursor:default}.btn svg,.ic svg{width:20px;height:20px}
+.selo{font-size:12px;padding:4px 8px;border-radius:999px;background:var(--acc-bg);color:var(--acc-txt)}
 svg.graf{width:100%;height:120px;display:block}
 @media (min-width:900px){main{padding-top:32px}}
 </style>
@@ -163,7 +167,7 @@ function checkin(a) {
   const c = ck(a);
   if (c.sono && c.disp && !editCk) return `<div class="card row" style="margin-bottom:16px"><div class="grow">
       <p class="sm">Dormiu ${c.sono >= 8 ? '8 h ou mais' : c.sono <= 5 ? '5 h ou menos' : c.sono + ' h'} · disposição ${c.disp} de 5</p>
-      ${leveHoje(a) ? '<p class="sm" style="color:var(--acc);margin-top:4px">Modo leve hoje: uma série a menos por exercício e sem subir carga.</p>' : ''}</div>
+      ${leveHoje(a) ? '<p class="sm" style="color:var(--acc-txt);margin-top:4px">Modo leve hoje: uma série a menos por exercício e sem subir carga.</p>' : ''}</div>
       <button class="chip g" id="ckmudar">Mudar</button></div>`;
   return `<div class="card stack" style="margin-bottom:16px"><h3>Como você está hoje?</h3>
     <p class="mut sm">Horas de sono</p><div class="chips">${[[5, '5 h ou menos'], [6, '6 h'], [7, '7 h'], [8, '8 h ou mais']].map(([v, l]) => `<button class="chip g ${c.sono === v ? 'on' : ''}" data-ck="sono" data-v="${v}">${l}</button>`).join('')}</div>
@@ -189,7 +193,7 @@ const dataBR = iso => new Date(iso + 'T12:00').toLocaleDateString('pt-BR', { wee
 const credito = '<p class="credito">Protótipo independente, não oficial. Dados de exercícios: <a href="https://movekit.com" target="_blank" rel="noopener">MoveKit</a>, CC BY 4.0. Animações de demonstração com marca d\'água.</p>';
 
 function nav() {
-  const r = location.hash.startsWith('#/post') ? '#/comunidade' : location.hash || '#/';
+  const r = /^#\/(post|novo-post)/.test(location.hash) ? '#/comunidade' : location.hash || '#/';
   const it = D.modo === 'prof'
     ? [['#/prof', 'grupo', 'Alunos'], ['#/comunidade', 'chat', 'Comunidade'], ['#/exercicios', 'ex', 'Exercícios'], ['#/perfil', 'perf', 'Perfil']]
     : [['#/', 'casa', 'Início'], ['#/alimentacao', 'prato', 'Alimentação'], ['#/comunidade', 'chat', 'Comunidade'], ['#/historico', 'hist', 'Histórico'], ['#/perfil', 'perf', 'Perfil']];
@@ -224,7 +228,7 @@ function inicio() {
     <h3 style="margin:24px 0 12px">Suas fichas</h3>
     <div class="stack">${Object.entries(a.fichas).map(([k, v]) => `
       <a class="card row" href="#/ficha/${k}"><span class="bola" style="width:44px;height:44px;font-size:17px">${k}</span>
-        <div class="grow"><h3>${esc(v.titulo)}</h3><p class="mut sm">${v.itens.length} exercícios${v.pendente ? ' · <span style="color:var(--acc)">aguardando o professor</span>' : ''}</p></div><span class="mut">›</span></a>`).join('')}</div>
+        <div class="grow"><h3>${esc(v.titulo)}</h3><p class="mut sm">${v.itens.length} exercícios${v.pendente ? ' · <span style="color:var(--acc-txt)">aguardando o professor</span>' : ''}</p></div><span class="mut">›</span></a>`).join('')}</div>
     <a class="btn sec" href="#/exercicios" style="margin-top:16px">Ver todos os exercícios</a>`;
 }
 
@@ -312,7 +316,7 @@ function grafico(pts) {
   const W = 320, H = 120, p = 16, ys = pts.map(x => x.v), mn = Math.min(...ys), mx = Math.max(...ys), dy = mx - mn || 1;
   const xy = pts.map((x, i) => [p + (i * (W - 2 * p)) / (pts.length - 1), H - p - ((x.v - mn) / dy) * (H - 2 * p - 16)]);
   return `<svg class="graf" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${xy.map(q => q.join(',')).join(' ')}" fill="none" stroke="#FACC33" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
-    ${xy.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="3.5" fill="${i === xy.length - 1 ? '#FACC33' : '#171717'}" stroke="#FACC33" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join('')}</svg>
+    ${xy.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="3.5" class="${i === xy.length - 1 ? 'ult' : ''}" stroke="#FACC33" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join('')}</svg>
     <div class="rot mut sm num"><span>${dataBR(pts[0].d)} · ${kg(pts[0].v)}</span><span>${kg(pts.at(-1).v)}</span></div>`;
 }
 
@@ -370,7 +374,7 @@ function exercicios(destino) {
     <div class="card">${lista.slice(0, filtro.n).map(e => `<div class="lin">
       <a class="row grow" href="#/ex/${e.s}"><div class="thumb" style="background-image:url(${POSTER(e.s)})"></div>
         <div class="grow"><h3>${esc(e.n)}</h3><p class="mut sm">${esc(e.m.join(', '))} · ${esc(e.q.join(', '))}</p></div></a>
-      ${destino ? `<button class="ic" data-add="${e.s}" aria-label="Adicionar" style="border-color:var(--acc);color:var(--acc)">+</button>` : ''}</div>`).join('') || '<p class="vazio">Nada encontrado.</p>'}</div>
+      ${destino ? `<button class="ic" data-add="${e.s}" aria-label="Adicionar" style="border-color:var(--acc);color:var(--acc-txt)">+</button>` : ''}</div>`).join('') || '<p class="vazio">Nada encontrado.</p>'}</div>
     ${lista.length > filtro.n ? '<button class="btn sec" id="mais" style="margin-top:16px">Mostrar mais</button>' : ''}${credito}`;
 }
 
@@ -380,7 +384,7 @@ function prof() {
     <h1 style="margin-bottom:24px">Alunos</h1>
     <div class="card">${D.alunos.map(a => { const u = a.hist.at(-1);
       return `<a class="lin" href="#/prof/${a.id}"><span class="bola" style="width:44px;height:44px">${esc(a.nome[0])}</span>
-        <div class="grow"><h3>${esc(a.nome)}</h3><p class="mut sm">${esc(a.objetivo)} · ${u ? 'último treino ' + dataBR(u.data) : 'ainda não treinou'}${ck(a).sono && ck(a).disp ? (leveHoje(a) ? ' · <span style="color:var(--acc)">hoje: modo leve</span>' : ` · hoje: disposição ${ck(a).disp}`) : ''}${alertaDor(a) ? ` · <span style="color:#F07A5E">dor ${LOCAIS[alertaDor(a)]}</span>` : ''}${Object.values(a.fichas).some(f => f.pendente) ? ' · <span style="color:var(--acc)">ficha para aprovar</span>' : ''}</p></div><span class="mut">›</span></a>`; }).join('')}</div>
+        <div class="grow"><h3>${esc(a.nome)}</h3><p class="mut sm">${esc(a.objetivo)} · ${u ? 'último treino ' + dataBR(u.data) : 'ainda não treinou'}${ck(a).sono && ck(a).disp ? (leveHoje(a) ? ' · <span style="color:var(--acc-txt)">hoje: modo leve</span>' : ` · hoje: disposição ${ck(a).disp}`) : ''}${alertaDor(a) ? ` · <span style="color:var(--erro)">dor ${LOCAIS[alertaDor(a)]}</span>` : ''}${Object.values(a.fichas).some(f => f.pendente) ? ' · <span style="color:var(--acc-txt)">ficha para aprovar</span>' : ''}</p></div><span class="mut">›</span></a>`; }).join('')}</div>
     <button class="btn sec" id="novo" style="margin-top:16px">Novo aluno</button>`;
 }
 let abaProf = 'A';
@@ -389,7 +393,7 @@ function profAluno(id) {
   if (!a.fichas[abaProf]) abaProf = Object.keys(a.fichas)[0] || 'A';
   const f = a.fichas[abaProf];
   return `<div class="top">${voltar('#/prof')}<div><p class="mut sm">${esc(a.objetivo)}</p><h2>${esc(a.nome)}</h2></div></div>
-    ${alertaDor(a) ? `<p class="sug up" style="margin:0 0 12px;border-color:#F07A5E">Dor ${LOCAIS[alertaDor(a)]} nos 2 últimos treinos. Vale conversar com ${esc(a.nome.split(' ')[0])} e ajustar a ficha.</p>` : ''}
+    ${alertaDor(a) ? `<p class="sug up" style="margin:0 0 12px;border-color:var(--erro)">Dor ${LOCAIS[alertaDor(a)]} nos 2 últimos treinos. Vale conversar com ${esc(a.nome.split(' ')[0])} e ajustar a ficha.</p>` : ''}
     ${Object.entries(a.fichas).filter(([, x]) => x.pendente).map(([k, x]) => `<div class="card stack" style="margin-bottom:12px;border-color:var(--acc)"><p class="sm">${esc(a.nome.split(' ')[0])} copiou o treino de <b>${esc(x.origem)}</b> da comunidade para a Ficha ${k}.</p><div class="row"><button class="btn" data-aprovar="${k}">Aprovar</button><button class="btn sec" data-ajustar="${k}">Ver e ajustar</button></div></div>`).join('')}
     <div class="chips" style="margin-bottom:16px">${Object.keys(a.fichas).map(k => `<button class="chip ${k === abaProf ? 'on' : ''}" data-aba="${k}">Ficha ${k}</button>`).join('')}
       ${Object.keys(a.fichas).length < 5 ? '<button class="chip" id="novaficha">+ Ficha</button>' : ''}</div>
@@ -411,6 +415,7 @@ function perfil() {
   return `<h1 style="margin-bottom:24px">Perfil</h1>
     <div class="card stack"><div class="rot"><span class="mut">Aluno</span><select id="quem" style="width:auto">${D.alunos.map(x => `<option value="${x.id}" ${x.id === a.id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></div>
       <div class="rot"><span class="mut">Objetivo</span><span>${esc(a.objetivo)}</span></div></div>
+    <div class="card stack" style="margin-top:16px"><p>Tema</p><div class="chips">${[['auto', 'Automático'], ['claro', 'Claro'], ['escuro', 'Escuro']].map(([k, l]) => `<button class="chip g ${(D.tema || 'auto') === k ? 'on' : ''}" data-tema-op="${k}">${l}</button>`).join('')}</div><p class="mut sm">Automático segue o tema do celular.</p></div>
     <div class="card rot" style="margin-top:16px;align-items:center"><div><p>Modo privado</p><p class="mut sm">Fora do feed e dos rankings da comunidade</p></div><button class="chip g ${a.privado ? 'on' : ''}" id="privado">${a.privado ? 'Ligado' : 'Desligado'}</button></div>
     <a class="btn sec" href="#/exercicios" style="margin-top:16px">Catálogo de exercícios</a>
     <button class="btn sec" id="modo" style="margin-top:16px">${D.modo === 'prof' ? 'Ver como aluno' : 'Entrar como professor'}</button>
@@ -477,7 +482,7 @@ const ARTE = {
   ovo: (x, y) => `<path d="M${x - 20} ${y}c-6-16 12-24 22-18c14-8 26 6 18 18c8 12-8 24-20 18c-12 8-28-4-20-18z" fill="#FFFFFF" stroke="#EDE6D8"/><circle cx="${x + 2}" cy="${y + 1}" r="9" fill="#F2B23A"/><circle cx="${x - 1}" cy="${y - 2}" r="3" fill="#F7CD6E"/>`,
   mexido: (x, y) => graos(x, y, 26, 18, '#F0CC55', 18, 7, 5, 4) + graos(x, y, 24, 16, '#F7E3A0', 9, 4, 3, 5),
   salada: (x, y) => [[-14, -8, '#6DBB4F', 30], [8, -12, '#4E9A3C', -20], [-4, 8, '#7FC860', 60], [14, 6, '#5FAE4E', 10]].map(([dx, dy, c, a]) => `<ellipse cx="${x + dx}" cy="${y + dy}" rx="16" ry="9" fill="${c}" transform="rotate(${a} ${x + dx} ${y + dy})"/>`).join('')
-    + [[-6, -2], [10, 12]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${y + dy}" r="7" fill="#D8432F"/><circle cx="${x + dx}" cy="${y + dy}" r="3.5" fill="#F07A5E"/>`).join(''),
+    + [[-6, -2], [10, 12]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${y + dy}" r="7" fill="#D8432F"/><circle cx="${x + dx}" cy="${y + dy}" r="3.5" fill="var(--erro)"/>`).join(''),
   batata: (x, y) => [[-14, -10], [8, -12], [-6, 6], [14, 8], [-20, 14]].map(([dx, dy], i) => `<rect x="${x + dx - 9}" y="${y + dy - 8}" width="18" height="16" rx="5" fill="${i % 2 ? '#E58A3A' : '#EE9A4A'}" transform="rotate(${i * 17} ${x + dx} ${y + dy})"/>`).join(''),
   brocolis: (x, y) => [[-14, -6], [10, -10], [0, 10], [16, 10]].map(([dx, dy]) => `<path d="M${x + dx} ${y + dy + 4}v9" stroke="#8BBF6A" stroke-width="5" stroke-linecap="round"/>`
     + [[0, 0, 8, '#3E8E3E'], [-6, -3, 5, '#57A84F'], [6, -3, 5, '#4C9C46'], [0, -7, 5, '#62B358']].map(([a, b, r, c]) => `<circle cx="${x + dx + a}" cy="${y + dy + b}" r="${r}" fill="${c}"/>`).join('')).join(''),
@@ -559,7 +564,7 @@ function confere() {
     <div class="card" style="margin-top:16px">${analise.itens.map((i, k) => { const v = nut(i.key, i.g);
       return `<div class="lin" style="flex-wrap:wrap;gap:8px">
         <select data-ali="${k}" aria-label="Alimento" style="flex:1;min-width:0">${opcoes(i.key)}</select><button class="ic" data-tira-it="${k}" aria-label="Tirar item">×</button>
-        ${i.conf === 'baixa' ? '<p class="sm" style="width:100%;color:var(--acc)">Pouca certeza: confira este item.</p>' : ''}
+        ${i.conf === 'baixa' ? '<p class="sm" style="width:100%;color:var(--acc-txt)">Pouca certeza: confira este item.</p>' : ''}
         <div class="rot" style="width:100%;align-items:center"><span class="mut sm">${esc(i.medida)}${i.g !== i.g0 ? ` · a foto indicou ${i.g0} g` : ''}</span>
           <div class="carga"><button class="ic" data-g="${k}" data-d="-10" aria-label="Menos 10 gramas">−</button><b class="num">${i.g} g</b><button class="ic" data-g="${k}" data-d="10" aria-label="Mais 10 gramas">+</button></div></div>
         <p class="mut sm num" style="width:100%">${n0(v[0])} kcal · P ${n0(v[1])} g · C ${n0(v[2])} g · G ${n0(v[3])} g</p></div>`; }).join('') || '<p class="mut sm">Nenhum item.</p>'}
@@ -599,7 +604,7 @@ const semanaLeve = a => !!(a.semanaLeveAte && hojeISO() <= a.semanaLeveAte);
 function avisoEsforco(a) {
   if (semanaLeve(a)) return `<div class="card row" style="margin-bottom:16px"><p class="sm grow">Semana leve até ${dataBR(a.semanaLeveAte)}: uma série a menos e sem subir carga.</p><button class="chip g" id="semleve-off">Desligar</button></div>`;
   if (!esforcoAlto(a)) return '';
-  return `<div class="card stack" style="margin-bottom:16px;border-color:#F07A5E"><h3>Seus últimos 3 treinos foram muito pesados</h3>
+  return `<div class="card stack" style="margin-bottom:16px;border-color:var(--erro)"><h3>Seus últimos 3 treinos foram muito pesados</h3>
     <p class="mut sm">Você marcou esforço 9 ou 10 nos três. Uma semana mais leve ajuda a recuperar e a voltar mais forte.</p><button class="btn" id="semleve">Fazer uma semana leve</button></div>`;
 }
 function telaPos() {
@@ -643,7 +648,7 @@ function graficoEsforco(a) {
     ws.push({ l: ini.slice(8) + '/' + ini.slice(5, 7), v: es.length ? es.reduce((x, y) => x + y, 0) / es.length : 0 }); }
   if (!ws.some(x => x.v)) return '';
   return `<h3 style="margin-bottom:4px">Esforço por semana</h3><p class="mut sm" style="margin-bottom:12px">Média do esforço que você marcou ao terminar o treino (1 a 10).</p>
-    <div class="card" style="margin-bottom:24px"><div class="barras">${ws.map(x => `<div class="bar-col"><span class="num sm">${x.v ? x.v.toFixed(1).replace('.', ',') : ''}</span><i style="height:${x.v * 8}%;background:${x.v >= 8.5 ? '#F07A5E' : 'var(--acc)'}"></i><span class="mut sm num">${x.l}</span></div>`).join('')}</div></div>`;
+    <div class="card" style="margin-bottom:24px"><div class="barras">${ws.map(x => `<div class="bar-col"><span class="num sm">${x.v ? x.v.toFixed(1).replace('.', ',') : ''}</span><i style="height:${x.v * 8}%;background:${x.v >= 8.5 ? 'var(--erro)' : 'var(--acc)'}"></i><span class="mut sm num">${x.l}</span></div>`).join('')}</div></div>`;
 }
 
 // ---------- comunidade (SIMULADA: pessoas, posts e números de exemplo, só neste aparelho) ----------
@@ -682,24 +687,24 @@ function com() {
 }
 let comAba = 'feed', comFiltro = 'recentes', rkMet = 'freq', rkPer = 1;   // rkPer: 0 semana, 1 mês
 const av = n => `<span class="bola av">${esc(n[0])}</span>`;
-const estrelas = m => [0, 1, 2, 3, 4].map(i => `<span style="color:${i < Math.round(m) ? 'var(--acc)' : '#3a3a3a'}">★</span>`).join('');
+const estrelas = m => [0, 1, 2, 3, 4].map(i => `<span style="color:${i < Math.round(m) ? 'var(--estrela)' : 'var(--off)'}">★</span>`).join('');
 function notaDe(p) { const ns = p.notas.concat(p.minha ? [p.minha] : []); return ns.length ? [ns.reduce((x, y) => x + y, 0) / ns.length, ns.length] : [0, 0]; }
 const virg = n => n.toFixed(1).replace('.', ',');
 function cartaoPost(p, inteiro) {
   const [m, n] = notaDe(p), meu = p.autorId === aluno().id;
   return `<div class="card post">
-    <div class="row">${av(p.autor)}<div class="grow"><h3>${esc(p.autor)}</h3><p class="mut sm">${dataBR(p.data)} · ${esc(p.titulo)}</p></div></div>
+    <div class="row">${av(p.autor)}<div class="grow"><h3>${esc(p.autor)}</h3><p class="mut sm">${dataBR(p.data)}${p.titulo ? ' · ' + esc(p.titulo) : ''}</p></div></div>
     ${p.frase ? `<p style="margin-top:12px">${esc(p.frase)}</p>` : ''}
     ${p.foto ? `<div class="post-foto">${p.foto.startsWith('data:') ? `<img src="${p.foto}" alt="Foto do treino">` : fotoSvg(p.foto)}</div>` : ''}
-    <div class="resumo num"><span><b>${p.resumo.series}</b> ${p.resumo.series === 1 ? 'série' : 'séries'}</span><span><b>${n0(p.resumo.vol)}</b> kg</span><span><b>${p.itens.length}</b> exercícios</span></div>
-    ${p.resumo.recordes.map(t => `<p class="sm" style="color:var(--acc);margin-top:6px">Novo recorde: ${esc(t)}</p>`).join('')}
-    ${inteiro ? `<div style="margin-top:12px;padding:8px 12px;border-radius:8px;background:#0b0d10">${p.itens.map(i => `<div class="rot sm" style="padding:6px 0"><span>${esc(EX[i.s]?.n || i.s)}</span><span class="mut num" style="white-space:nowrap">${i.series} × ${txtFaixa(i)}${i.carga ? ' · ' + kg(i.carga) : ''}</span></div>`).join('')}</div>` : ''}
+    ${p.resumo ? `<div class="resumo num"><span><b>${p.resumo.series}</b> ${p.resumo.series === 1 ? 'série' : 'séries'}</span><span><b>${n0(p.resumo.vol)}</b> kg</span><span><b>${p.itens.length}</b> exercícios</span></div>` : ''}
+    ${(p.resumo ? p.resumo.recordes : []).map(t => `<p class="sm" style="color:var(--acc-txt);margin-top:6px">Novo recorde: ${esc(t)}</p>`).join('')}
+    ${inteiro && p.itens.length ? `<div style="margin-top:12px;padding:8px 12px;border-radius:8px;background:var(--fundo2)">${p.itens.map(i => `<div class="rot sm" style="padding:6px 0"><span>${esc(EX[i.s]?.n || i.s)}</span><span class="mut num" style="white-space:nowrap">${i.series} × ${txtFaixa(i)}${i.carga ? ' · ' + kg(i.carga) : ''}</span></div>`).join('')}</div>` : ''}
     <div class="row sm" style="margin-top:12px;gap:8px;flex-wrap:wrap">
       <button class="chip g ${p.curti ? 'on' : ''}" data-curtir="${p.id}" aria-label="Curtir">♥ ${p.curtidas + (p.curti ? 1 : 0)}</button>
       <a class="chip g" href="#/post/${p.id}" aria-label="Avaliar">${n ? estrelas(m) + `<span class="num" style="margin-left:6px">${virg(m)}</span>` : 'Avaliar'}</a>
       <a class="chip g" href="#/post/${p.id}">${p.comentarios.length} ${p.comentarios.length === 1 ? 'comentário' : 'comentários'}</a>
-      <span class="mut grow" style="text-align:right;white-space:nowrap">${p.usos ? `usado por ${p.usos}` : ''}</span></div>
-    ${meu ? '' : p.copiavel ? `<button class="btn sec" data-usar="${p.id}" style="margin-top:12px">Usar este treino</button>` : '<p class="mut sm" style="margin-top:12px">O autor não liberou a cópia deste treino.</p>'}
+      <span class="mut" style="margin-left:auto;white-space:nowrap">${p.usos ? `usado por ${p.usos}` : ''}</span></div>
+    ${meu || !p.itens.length ? '' : p.copiavel ? `<button class="btn sec" data-usar="${p.id}" style="margin-top:12px">Usar este treino</button>` : '<p class="mut sm" style="margin-top:12px">O autor não liberou a cópia deste treino.</p>'}
   </div>`;
 }
 function comunidade() {
@@ -711,6 +716,7 @@ function comunidade() {
   else if (comAba === 'avisos') corpo = avisos(c);
   else { const ps = [...c.posts].sort((x, y) => comFiltro === 'nota' ? notaDe(y)[0] - notaDe(x)[0] || notaDe(y)[1] - notaDe(x)[1] : y.ts - x.ts);
     corpo = `<div class="chips" style="margin-bottom:12px">${[['recentes', 'Recentes'], ['nota', 'Mais bem avaliados']].map(([k, l]) => `<button class="chip ${comFiltro === k ? 'on' : ''}" data-comfiltro="${k}">${l}</button>`).join('')}</div>
+      ${a.privado ? '' : `<a class="card row" href="#/novo-post" style="margin-bottom:12px">${av(a.nome)}<span class="mut grow">Compartilhe um treino, uma foto…</span><span class="ic" aria-hidden="true" style="border-color:var(--acc);color:var(--acc-txt)">${svg('camera')}</span></a>`}
       ${a.privado ? '<p class="sug" style="margin:0 0 12px">Você está no modo privado: seus treinos não aparecem no feed nem nos rankings.</p>' : ''}
       <div class="stack">${ps.map(p => cartaoPost(p)).join('')}</div>`; }
   return topo + corpo + '<p class="credito">Comunidade simulada: pessoas, posts e números de exemplo, só neste aparelho. Na versão real: login, moderação pela academia e botão de denunciar.</p>';
@@ -718,14 +724,14 @@ function comunidade() {
 function postTela(id) {
   const p = com().posts.find(x => x.id === id); if (!p) return '<p class="vazio">Post não encontrado.</p>';
   const meu = p.autorId === aluno().id, [m, n] = notaDe(p);
-  return `<div class="top">${voltar('#/comunidade')}<div><p class="mut sm">Comunidade</p><h2>Treino de ${esc(p.autor.split(' ')[0])}</h2></div></div>
+  return `<div class="top">${voltar('#/comunidade')}<div><p class="mut sm">Comunidade</p><h2>${p.itens.length ? 'Treino de' : 'Publicação de'} ${esc(p.autor.split(' ')[0])}</h2></div></div>
     ${cartaoPost(p, true)}
-    ${meu ? `<div class="card rot" style="margin-top:16px;align-items:center"><span class="sm">Permitir que outros alunos copiem este treino</span><button class="chip g ${p.copiavel ? 'on' : ''}" id="copiavel">${p.copiavel ? 'Ligado' : 'Desligado'}</button></div>`
+    ${meu ? (p.itens.length ? `<div class="card rot" style="margin-top:16px;align-items:center"><span class="sm">Permitir que outros alunos copiem este treino</span><button class="chip g ${p.copiavel ? 'on' : ''}" id="copiavel">${p.copiavel ? 'Ligado' : 'Desligado'}</button></div>` : '')
       : `<div class="card stack" style="margin-top:16px"><h3>Sua avaliação</h3><div class="row" style="gap:0">${[1, 2, 3, 4, 5].map(v => `<button class="estrela ${p.minha >= v ? 'on' : ''}" data-nota="${v}" aria-label="${v} de 5">★</button>`).join('')}</div>
         <p class="mut sm">${n ? `Média ${virg(m)} · ${n} ${n === 1 ? 'avaliação' : 'avaliações'}` : 'Ainda sem avaliações'}</p></div>`}
     <h3 style="margin:24px 0 12px">Comentários</h3>
     <div class="card">${p.comentarios.map(k => `<div class="lin" style="align-items:flex-start">${av(k.autor)}<div class="grow"><p class="sm"><b>${esc(k.autor)}</b></p><p class="sm">${esc(k.txt)}</p></div></div>`).join('') || '<p class="mut sm">Seja o primeiro a comentar.</p>'}
-      <div class="row" style="margin-top:12px"><input id="coment" placeholder="Escreva um comentário" maxlength="140" aria-label="Comentário"><button class="ic" id="coment-env" aria-label="Enviar comentário" style="border-color:var(--acc);color:var(--acc)">›</button></div></div>`;
+      <div class="row" style="margin-top:12px"><input id="coment" placeholder="Escreva um comentário" maxlength="140" aria-label="Comentário"><button class="ic" id="coment-env" aria-label="Enviar comentário" style="border-color:var(--acc);color:var(--acc-txt)">›</button></div></div>`;
 }
 const MET = { freq: 'Frequência', seq: 'Sequência', evo: 'Evolução', vol: 'Volume', rec: 'Recordes' };
 function inicioPer(per) { const d = new Date(); if (per === 0) d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); else d.setDate(1); return isoLocal(d); }
@@ -754,7 +760,7 @@ function rankings(a) {
     ${rkMet === 'seq' ? '' : `<div class="chips" style="margin-bottom:8px">${['Semana', 'Mês'].map((l, i) => `<button class="chip ${rkPer === i ? 'on' : ''}" data-rkper="${i}">${l}</button>`).join('')}</div>`}
     <p class="mut sm" style="margin-bottom:12px">${nota}</p>
     <div class="card">${lista.map((x, i) => `<div class="lin rank ${x.eu ? 'eu' : ''}"><b class="num pos">${i + 1}º</b>${av(x.nome)}<div class="grow">${esc(x.nome)}${x.eu ? ' <span class="mut sm">(você)</span>' : ''}</div><b class="num">${fmt(x.v)}</b></div>`).join('')}</div>
-    <div class="minha-pos">${a.privado ? 'Você está fora do ranking (modo privado). <a href="#/perfil" style="color:var(--acc)">Mudar no Perfil</a>' : `Você: <b>${pos}º lugar</b> · ${fmt(eu)}`}</div>`;
+    <div class="minha-pos">${a.privado ? 'Você está fora do ranking (modo privado). <a href="#/perfil" style="color:var(--acc-txt)">Mudar no Perfil</a>' : `Você: <b>${pos}º lugar</b> · ${fmt(eu)}`}</div>`;
 }
 function avisos(c) {
   const a = aluno(), mes = new Date().toLocaleDateString('pt-BR', { month: 'long' }), feitos = meusNumeros(a, 1).freq, meta = c.desafio.meta;
@@ -816,9 +822,42 @@ function ligaCom(r) {
   document.querySelectorAll('[data-aprovar]').forEach(b => b.onclick = () => { const f = al.fichas[b.dataset.aprovar]; f.pendente = false; salvar(); render(); });
   document.querySelectorAll('[data-ajustar]').forEach(b => b.onclick = () => { abaProf = b.dataset.ajustar; render(); });
   // perfil
+  document.querySelectorAll('[data-tema-op]').forEach(b => b.onclick = () => { D.tema = b.dataset.temaOp; salvar(); aplicaTema(); render(); });
   if ($('#privado')) $('#privado').onclick = () => { a.privado = !a.privado; salvar(); render(); };
 }
 
+
+// ---------- nova publicação direto no feed ----------
+let rascunho = { txt: '', foto: null, treino: false };
+function novoPost() {
+  const a = aluno(), h = a.hist[a.hist.length - 1], r = rascunho;
+  if (a.privado) return `<div class="top">${voltar('#/comunidade')}<h2>Nova publicação</h2></div><p class="sug">Você está no modo privado. <a href="#/perfil" style="color:var(--acc-txt)">Mude no Perfil</a> para publicar.</p>`;
+  return `<div class="top">${voltar('#/comunidade')}<div><p class="mut sm">Comunidade</p><h2>Nova publicação</h2></div></div>
+    <div class="card stack">
+      <div class="row">${av(a.nome)}<h3>${esc(a.nome)}</h3></div>
+      <textarea id="np-txt" rows="4" maxlength="280" placeholder="O que você quer contar? Treino, conquista, dica…" aria-label="Texto da publicação">${esc(r.txt)}</textarea>
+      ${r.foto ? `<div class="post-foto" style="position:relative"><img src="${r.foto}" alt="Foto escolhida"><button class="ic" id="np-semfoto" aria-label="Remover foto" style="position:absolute;top:8px;right:8px;background:var(--card)">×</button></div>`
+        : '<label class="btn sec" style="cursor:pointer">' + svg('camera') + ' Adicionar foto<input type="file" accept="image/*" id="np-foto" hidden></label>'}
+      ${h ? `<div class="rot" style="align-items:center"><span class="sm">Anexar meu último treino<br><span class="mut">${esc(a.fichas[h.ficha]?.titulo || 'Treino ' + h.ficha)} · ${dataBR(h.data)}</span></span><button class="chip g ${r.treino ? 'on' : ''}" id="np-treino">${r.treino ? 'Sim' : 'Não'}</button></div>` : ''}
+    </div>
+    <button class="btn" id="np-pub" style="margin-top:16px" ${r.txt.trim() || r.foto ? '' : 'disabled'}>Publicar</button>
+    <p class="mut sm" style="margin-top:8px;text-align:center">Escreva algo ou escolha uma foto. A foto fica só neste aparelho na demonstração.</p>`;
+}
+function ligaNovo() {
+  const r = rascunho, a = aluno(), atual = () => { const b = $('#np-pub'); if (b) b.disabled = !(r.txt.trim() || r.foto); };
+  if ($('#np-txt')) $('#np-txt').oninput = e => { r.txt = e.target.value; atual(); };
+  if ($('#np-foto')) $('#np-foto').onchange = e => { const f = e.target.files[0]; if (f) fotoReduzida(f, u => { r.foto = u; render(); }); };
+  if ($('#np-semfoto')) $('#np-semfoto').onclick = () => { r.foto = null; render(); };
+  if ($('#np-treino')) $('#np-treino').onclick = () => { r.treino = !r.treino; render(); };
+  if ($('#np-pub')) $('#np-pub').onclick = () => {
+    const h = r.treino ? a.hist[a.hist.length - 1] : null, fc = h && a.fichas[h.ficha];
+    const resumo = h ? { series: h.itens.reduce((n, i) => n + repsDe(i).length, 0), vol: Math.round(h.itens.reduce((n, i) => n + repsDe(i).reduce((x, y) => x + y, 0) * i.carga, 0)), recordes: [] } : null;
+    com().posts.push({ id: 'p' + Date.now().toString(36), autorId: a.id, autor: a.nome, data: hojeISO(), ts: Date.now(), frase: r.txt.trim(),
+      titulo: h ? (fc ? fc.titulo : 'Treino ' + h.ficha) : '', itens: h ? JSON.parse(JSON.stringify(fc ? fc.itens : h.itens)) : [], resumo,
+      curtidas: 0, notas: [], comentarios: [], usos: 0, copiavel: !!h, foto: r.foto });
+    rascunho = { txt: '', foto: null, treino: false }; comAba = 'feed'; comFiltro = 'recentes'; salvar(); location.hash = '#/comunidade';
+  };
+}
 // ---------- rotas e eventos ----------
 function render() {
   const r = (location.hash || '#/').slice(1).split('/').filter(Boolean);
@@ -832,6 +871,7 @@ function render() {
   else if (r[0] === 'perfil') h = perfil();
   else if (r[0] === 'comunidade') h = comunidade();
   else if (r[0] === 'post') h = postTela(r[1]);
+  else if (r[0] === 'novo-post') h = novoPost();
   else if (r[0] === 'pos') h = posTreino ? telaPos() : inicio();
   else if (r[0] === 'alimentacao') h = r[1] === 'foto' ? galeria() : r[1] === 'confere' ? confere() : alimentacao();
   else if (r[0] === 'prof' && r[2] === 'add') { const a = aluno(r[1]); h = exercicios({ f: abaProf, nome: a.fichas[abaProf]?.titulo || '', volta: '#/prof/' + r[1], aluno: r[1] }); }
@@ -848,6 +888,7 @@ function render() {
 function liga(r) {
   ligaAlim();
   ligaCom(r);
+  ligaNovo();
   document.querySelectorAll('[data-serie]').forEach(b => b.onclick = () => {
     const k = +b.dataset.serie, s = +b.dataset.s, it = aluno().fichas[r[1]].itens[k], rs = sessao.rs[k] = sessao.rs[k] || [];
     if (s < (sessao.feitas[k] || 0)) { sessao.feitas[k] = s; rs.length = s; }
@@ -894,6 +935,12 @@ function liga(r) {
   if ($('#zerar')) $('#zerar').onclick = () => { if (confirm('Apagar as mudanças e voltar aos dados de exemplo?')) { D = exemplo(); sessao = null; salvar(); location.hash = '#/'; render(); } };
 }
 let ultimo = '';
+function aplicaTema() {
+  const t = D.tema || 'auto', claro = t === 'claro' || (t === 'auto' && matchMedia('(prefers-color-scheme: light)').matches);
+  if (claro) document.documentElement.dataset.tema = 'claro'; else delete document.documentElement.dataset.tema;
+  document.querySelector('meta[name=theme-color]').content = claro ? '#F6F5F1' : '#0D0D0D';
+}
+aplicaTema(); matchMedia('(prefers-color-scheme: light)').addEventListener('change', aplicaTema);
 addEventListener('hashchange', () => { const novo = location.hash.split('/')[1] || ''; if (novo !== ultimo) scrollTo(0, 0); ultimo = novo; render(); });
 salvar(); render();
 </script>
