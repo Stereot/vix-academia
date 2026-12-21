@@ -24,7 +24,7 @@ h1{font-size:30px;line-height:1.15;font-weight:700}h2{font-size:22px;font-weight
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;border:0;font:600 17px/1 inherit;cursor:pointer;color:var(--acc-tx);background:var(--acc);width:100%}
 .btn.sec{background:transparent;border:1px solid var(--line);color:var(--tx)}
 .ic{width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--tx);font-size:20px;cursor:pointer;display:grid;place-items:center;flex:none}
-.chip{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);color:var(--mut);font-size:13px;background:transparent;cursor:pointer;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line);color:var(--mut);font-size:13px;background:transparent;cursor:pointer;white-space:nowrap}
 .chip.on{border-color:var(--acc);color:var(--tx);background:rgba(250,204,51,.14)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.scroll{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
 .thumb{width:64px;height:64px;border-radius:8px;background:#0b0d10 center/cover;flex:none}
@@ -46,11 +46,11 @@ nav.tab a.on{color:var(--tx)}nav.tab svg{width:24px;height:24px}
 .desc .card{width:100%;max-width:528px;display:flex;align-items:center;gap:16px;border-color:var(--acc)}
 .barra{height:4px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:8px}.barra i{display:block;height:100%;background:var(--acc)}
 video,.poster{width:100%;aspect-ratio:1/1;border-radius:var(--r);background:#0b0d10 center/cover;display:block;object-fit:cover}
-input,select{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:#0b0d10;color:var(--tx);font:inherit}
+input,select{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:#0b0d10;color:var(--tx);font:inherit;font-size:16px}
 input[type=number]{width:72px;text-align:center}
 .lin{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.lin:last-child{border:0}
 .rot{display:flex;justify-content:space-between;gap:16px}
-.credito{font-size:12px;color:var(--mut);margin-top:24px;text-align:center}
+.credito{font-size:12px;color:var(--mut);margin-top:24px;text-align:center}.credito a{display:inline-block;padding:14px 6px;margin:-14px -6px;color:inherit;text-decoration:underline}
 .vazio{padding:32px 16px;text-align:center;color:var(--mut)}
 .marca{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.02em}
 .marca img{width:32px;height:32px;display:block}
@@ -72,7 +72,7 @@ nav.tab a{min-width:0;white-space:nowrap}
 .rank .pos{width:32px;text-align:center;color:var(--mut)}.rank.eu{background:rgba(250,204,51,.08);margin:0 -16px;padding:12px 16px}
 .minha-pos{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));margin-top:16px;background:var(--card);border:1px solid var(--acc);border-radius:var(--r);padding:12px 16px}
 .esforco{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.esforco .chip{width:100%;min-width:0}
-textarea{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);background:#0b0d10;color:var(--tx);font:inherit;resize:vertical}
+textarea{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);background:#0b0d10;color:var(--tx);font:inherit;font-size:16px;resize:vertical}
 .barras{display:flex;gap:8px;align-items:flex-end;height:150px}.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}.bar-col i{display:block;width:100%;max-width:28px;border-radius:6px 6px 0 0;min-height:2px}
 .selo{font-size:12px;padding:4px 8px;border-radius:999px;background:rgba(250,204,51,.14);color:#FACC33}
 svg.graf{width:100%;height:120px;display:block}
@@ -698,7 +698,7 @@ function cartaoPost(p, inteiro) {
       <button class="chip g ${p.curti ? 'on' : ''}" data-curtir="${p.id}" aria-label="Curtir">♥ ${p.curtidas + (p.curti ? 1 : 0)}</button>
       <a class="chip g" href="#/post/${p.id}" aria-label="Avaliar">${n ? estrelas(m) + `<span class="num" style="margin-left:6px">${virg(m)}</span>` : 'Avaliar'}</a>
       <a class="chip g" href="#/post/${p.id}">${p.comentarios.length} ${p.comentarios.length === 1 ? 'comentário' : 'comentários'}</a>
-      <span class="mut grow" style="text-align:right">${p.usos ? `usado por ${p.usos}` : ''}</span></div>
+      <span class="mut grow" style="text-align:right;white-space:nowrap">${p.usos ? `usado por ${p.usos}` : ''}</span></div>
     ${meu ? '' : p.copiavel ? `<button class="btn sec" data-usar="${p.id}" style="margin-top:12px">Usar este treino</button>` : '<p class="mut sm" style="margin-top:12px">O autor não liberou a cópia deste treino.</p>'}
   </div>`;
 }
