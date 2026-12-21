@@ -54,6 +54,15 @@ input[type=number]{width:72px;text-align:center}
 .marca img{width:32px;height:32px;display:block}
 .sug{margin-top:12px;padding:8px 12px;border-radius:8px;background:#0b0d10;border:1px solid var(--line);font-size:13px;color:var(--mut)}.sug.up{border-color:rgba(250,204,51,.55);color:var(--tx)}
 .chip.g{min-height:44px;justify-content:center}.chip.n{min-width:44px}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.foto{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px;color:var(--tx);font:inherit;cursor:pointer;text-align:left}
+.foto span{display:block;margin:8px 4px 4px;font-size:13px}
+.foto svg,.thumb svg,.foto-grande svg{width:100%;height:auto;display:block;border-radius:8px}.thumb{overflow:hidden}
+.foto-grande{position:relative;max-width:320px;margin:0 auto;border-radius:var(--r);overflow:hidden}
+.scan{position:absolute;left:0;right:0;height:3px;background:var(--acc);box-shadow:0 0 18px var(--acc);animation:scan 1s ease-in-out infinite alternate}
+@keyframes scan{from{top:4%}to{top:94%}}@media (prefers-reduced-motion:reduce){.scan{animation:none;top:50%}}
+.btn svg{width:22px;height:22px}.btn[disabled]{opacity:.4}
+nav.tab a{min-width:0;white-space:nowrap}
 .selo{font-size:12px;padding:4px 8px;border-radius:999px;background:rgba(250,204,51,.14);color:#FACC33}
 svg.graf{width:100%;height:120px;display:block}
 @media (min-width:900px){main{padding-top:32px}}
@@ -158,6 +167,8 @@ const ICON = {
   hist: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   ex: '<path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/>',
   perf: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  prato: '<circle cx="13" cy="12" r="6.5"/><circle cx="13" cy="12" r="3"/><path d="M3 4v4.5a1.5 1.5 0 0 0 3 0V4M4.5 9v11"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   grupo: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .6 3.3 2.5 3.8 5.5"/>',
 };
 const svg = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
@@ -169,7 +180,7 @@ function nav() {
   const r = location.hash || '#/';
   const it = D.modo === 'prof'
     ? [['#/prof', 'grupo', 'Alunos'], ['#/exercicios', 'ex', 'Exercícios'], ['#/perfil', 'perf', 'Perfil']]
-    : [['#/', 'casa', 'Início'], ['#/historico', 'hist', 'Histórico'], ['#/exercicios', 'ex', 'Exercícios'], ['#/perfil', 'perf', 'Perfil']];
+    : [['#/', 'casa', 'Início'], ['#/alimentacao', 'prato', 'Alimentação'], ['#/historico', 'hist', 'Histórico'], ['#/exercicios', 'ex', 'Exercícios'], ['#/perfil', 'perf', 'Perfil']];
   $('#nav').innerHTML = it.map(([h, i, t]) => `<a href="${h}" class="${(h === '#/' ? r === '#/' : r.startsWith(h)) ? 'on' : ''}">${svg(i)}${t}</a>`).join('');
 }
 const voltar = (h) => `<a class="ic voltar" href="${h}" aria-label="Voltar" style="border:0">‹</a>`;
@@ -387,6 +398,178 @@ function perfil() {
     <p class="mut sm" style="margin-top:24px">Protótipo independente feito para apresentar à Vix Academia. Não é o app oficial da academia. Os dados ficam só neste aparelho.</p>${credito}`;
 }
 
+// ---------- alimentação: registro de refeição por foto (MODO SIMULADO) ----------
+// Valores por 100 g: [kcal, proteína, carboidrato, gordura]. Aproximados, só para demonstração (não é a TACO conferida).
+const TABELA = {
+  arroz: { n: 'Arroz branco cozido', taco: 'Arroz, tipo 1, cozido', v: [128, 2.5, 28.1, 0.2] },
+  feijao: { n: 'Feijão carioca cozido', taco: 'Feijão, carioca, cozido', v: [76, 4.8, 13.6, 0.5] },
+  bife: { n: 'Bife de patinho grelhado', taco: 'Carne, bovina, patinho, grelhado', v: [219, 35.9, 0, 7.3] },
+  frango: { n: 'Peito de frango grelhado', taco: 'Frango, peito, sem pele, grelhado', v: [159, 32, 0, 2.5] },
+  ovo_frito: { n: 'Ovo frito', taco: 'Ovo, de galinha, inteiro, frito', v: [240, 15.6, 1.2, 18.6] },
+  ovo_mexido: { n: 'Ovo mexido', taco: 'Ovo, de galinha, inteiro, mexido', v: [163, 11, 1, 12.5] },
+  salada: { n: 'Salada de alface e tomate', taco: 'Alface e tomate, crus', v: [15, 1.1, 2.9, 0.2] },
+  batata_doce: { n: 'Batata-doce cozida', taco: 'Batata, doce, cozida', v: [77, 0.6, 18.4, 0.1] },
+  brocolis: { n: 'Brócolis cozido', taco: 'Brócolis, cozido', v: [25, 2.1, 4.4, 0.5] },
+  pao: { n: 'Pão francês', taco: 'Pão, trigo, francês', v: [300, 8, 58.6, 3.1] },
+  manteiga: { n: 'Manteiga', taco: 'Manteiga, com sal', v: [726, 0.4, 0.1, 82] },
+  cafe_leite: { n: 'Café com leite', taco: 'Café com leite', v: [38, 1.9, 2.9, 1.9] },
+  mamao: { n: 'Mamão papaia', taco: 'Mamão, Papaia, cru', v: [40, 0.5, 10.4, 0.1] },
+  acai: { n: 'Açaí batido com xarope', taco: 'Açaí, polpa, com xarope', v: [110, 0.7, 21.5, 3.7] },
+  granola: { n: 'Granola', taco: 'Granola', v: [420, 9, 66, 12] },
+  banana: { n: 'Banana prata', taco: 'Banana, prata, crua', v: [98, 1.3, 26, 0.1] },
+  macarrao: { n: 'Macarrão cozido', taco: 'Macarrão, trigo, cozido', v: [102, 3.4, 19.9, 0.5] },
+  molho: { n: 'Molho de tomate', taco: 'Molho de tomate', v: [40, 1.4, 7, 1] },
+  carne_moida: { n: 'Carne moída refogada', taco: 'Carne, bovina, moída, refogada', v: [212, 26.7, 0, 10.9] },
+  tapioca: { n: 'Tapioca', taco: 'Tapioca, goma hidratada', v: [240, 0, 59.5, 0] },
+  queijo: { n: 'Queijo minas frescal', taco: 'Queijo, minas, frescal', v: [264, 17.4, 3.2, 20.2] },
+  iogurte: { n: 'Iogurte natural', taco: 'Iogurte, natural', v: [51, 4.1, 1.9, 3] },
+};
+// Respostas prontas, no mesmo formato JSON que a IA devolveria (skill nutricao-por-foto).
+const it_ = (k, medida, g, conf) => ({ alimento: TABELA[k].n.toLowerCase(), taco_sugestao: TABELA[k].taco, medida_caseira: medida, gramas_estimados: g, confianca: conf });
+const RESPOSTAS = {
+  pf: { prato_reconhecido: true, itens: [it_('arroz', '4 colheres de sopa', 100, 'alta'), it_('feijao', '1 concha', 100, 'alta'), it_('bife', '1 bife médio', 100, 'media'), it_('ovo_frito', '1 unidade', 50, 'media'), it_('salada', '1 pires', 60, 'alta')], observacao: 'Fritura e óleo do refogado podem somar calorias que a foto não mostra.' },
+  fit: { prato_reconhecido: true, itens: [it_('frango', '1 filé', 120, 'alta'), it_('batata_doce', '1 unidade média', 150, 'media'), it_('brocolis', '4 floretes', 80, 'alta')], observacao: '' },
+  cafe: { prato_reconhecido: true, itens: [it_('pao', '1 unidade', 50, 'alta'), it_('manteiga', '1 colher de chá', 5, 'baixa'), it_('cafe_leite', '1 xícara', 200, 'media'), it_('mamao', '1 fatia', 150, 'alta')], observacao: 'A quantidade de manteiga e o açúcar do café não aparecem bem na foto.' },
+  acai: { prato_reconhecido: true, itens: [it_('acai', '1 tigela de 300 ml', 300, 'media'), it_('granola', '2 colheres de sopa', 30, 'media'), it_('banana', '1 unidade', 70, 'alta')], observacao: 'Açaí de loja costuma levar xarope; o valor varia bastante.' },
+  macarrao: { prato_reconhecido: true, itens: [it_('macarrao', '1 pegador', 110, 'media'), it_('molho', '3 colheres de sopa', 60, 'baixa'), it_('carne_moida', '3 colheres de sopa', 80, 'baixa')], observacao: 'O molho cobre a carne: confira a quantidade.' },
+  tapioca: { prato_reconhecido: true, itens: [it_('tapioca', '1 unidade média', 60, 'alta'), it_('queijo', '1 fatia', 30, 'media'), it_('ovo_mexido', '1 unidade', 55, 'media')], observacao: '' },
+  haltere: { prato_reconhecido: false, itens: [], observacao: 'A foto mostra um haltere, não uma refeição.' },
+};
+// ÚNICO ponto a trocar na versão real: aqui entra a chamada ao servidor (foto → IA → tabela), que devolve este mesmo formato.
+async function reconhecerRefeicao(fotoId) {
+  await new Promise(r => setTimeout(r, 1500));
+  return JSON.parse(JSON.stringify(RESPOSTAS[fotoId] || RESPOSTAS.haltere));
+}
+
+// desenhos próprios dos pratos de exemplo (SVG)
+function rng(seed) { let s = seed * 7919; return () => (s = (s * 9301 + 49297) % 233280) / 233280; }
+function graos(cx, cy, rx, ry, cor, n, w, h, seed) {
+  const r = rng(seed); let o = '';
+  for (let i = 0; i < n; i++) { const a = r() * Math.PI * 2, d = Math.sqrt(r()), x = (cx + Math.cos(a) * d * rx * 0.85).toFixed(1), y = (cy + Math.sin(a) * d * ry * 0.85).toFixed(1);
+    o += `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${cor}" transform="rotate(${Math.round(r() * 180)} ${x} ${y})"/>`; }
+  return o;
+}
+const ARTE = {
+  arroz: (x, y) => `<ellipse cx="${x}" cy="${y}" rx="32" ry="26" fill="#FBF8F1"/>` + graos(x, y, 32, 26, '#E3DBC4', 26, 3.4, 1.4, 1),
+  feijao: (x, y) => `<ellipse cx="${x}" cy="${y}" rx="30" ry="24" fill="#5B3A24"/>` + graos(x, y, 30, 24, '#3B2414', 20, 3.6, 2.3, 2) + graos(x, y, 30, 24, '#86603F', 8, 3, 2, 3),
+  bife: (x, y, cor = '#7A4628', l = '#4E2A15') => `<g transform="rotate(-18 ${x} ${y})"><rect x="${x - 32}" y="${y - 19}" width="64" height="38" rx="17" fill="${cor}"/>${[-16, 0, 16].map(d => `<path d="M${x + d - 7} ${y - 12}l14 24" stroke="${l}" stroke-width="3" stroke-linecap="round"/>`).join('')}</g>`,
+  frango: (x, y) => ARTE.bife(x, y, '#D9A562', '#B47A3C'),
+  ovo: (x, y) => `<path d="M${x - 20} ${y}c-6-16 12-24 22-18c14-8 26 6 18 18c8 12-8 24-20 18c-12 8-28-4-20-18z" fill="#FFFFFF" stroke="#EDE6D8"/><circle cx="${x + 2}" cy="${y + 1}" r="9" fill="#F2B23A"/><circle cx="${x - 1}" cy="${y - 2}" r="3" fill="#F7CD6E"/>`,
+  mexido: (x, y) => graos(x, y, 26, 18, '#F0CC55', 18, 7, 5, 4) + graos(x, y, 24, 16, '#F7E3A0', 9, 4, 3, 5),
+  salada: (x, y) => [[-14, -8, '#6DBB4F', 30], [8, -12, '#4E9A3C', -20], [-4, 8, '#7FC860', 60], [14, 6, '#5FAE4E', 10]].map(([dx, dy, c, a]) => `<ellipse cx="${x + dx}" cy="${y + dy}" rx="16" ry="9" fill="${c}" transform="rotate(${a} ${x + dx} ${y + dy})"/>`).join('')
+    + [[-6, -2], [10, 12]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${y + dy}" r="7" fill="#D8432F"/><circle cx="${x + dx}" cy="${y + dy}" r="3.5" fill="#F07A5E"/>`).join(''),
+  batata: (x, y) => [[-14, -10], [8, -12], [-6, 6], [14, 8], [-20, 14]].map(([dx, dy], i) => `<rect x="${x + dx - 9}" y="${y + dy - 8}" width="18" height="16" rx="5" fill="${i % 2 ? '#E58A3A' : '#EE9A4A'}" transform="rotate(${i * 17} ${x + dx} ${y + dy})"/>`).join(''),
+  brocolis: (x, y) => [[-14, -6], [10, -10], [0, 10], [16, 10]].map(([dx, dy]) => `<path d="M${x + dx} ${y + dy + 4}v9" stroke="#8BBF6A" stroke-width="5" stroke-linecap="round"/>`
+    + [[0, 0, 8, '#3E8E3E'], [-6, -3, 5, '#57A84F'], [6, -3, 5, '#4C9C46'], [0, -7, 5, '#62B358']].map(([a, b, r, c]) => `<circle cx="${x + dx + a}" cy="${y + dy + b}" r="${r}" fill="${c}"/>`).join('')).join(''),
+  pao: (x, y) => `<ellipse cx="${x}" cy="${y}" rx="32" ry="19" fill="#C9883F"/><ellipse cx="${x}" cy="${y - 3}" rx="26" ry="12" fill="#E3AC66"/><path d="M${x - 17} ${y - 2}q17-9 34 0" stroke="#B9783A" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="${x + 12}" y="${y + 10}" width="15" height="10" rx="2" fill="#F7E08A"/>`,
+  xicara: (x, y) => `<path d="M${x + 22} ${y - 6}h8a7 7 0 0 1 0 14h-8" stroke="#FFFFFF" stroke-width="5" fill="none"/><circle cx="${x}" cy="${y}" r="24" fill="#FFFFFF" stroke="#DDD6CA" stroke-width="2"/><circle cx="${x}" cy="${y}" r="18" fill="#B07A4F"/><circle cx="${x - 5}" cy="${y - 5}" r="5" fill="#C8946A"/>`,
+  mamao: (x, y) => `<path d="M${x - 30} ${y}a30 22 0 0 0 60 0z" fill="#E9782C"/><path d="M${x - 22} ${y}a22 13 0 0 0 44 0z" fill="#F5A45E"/>` + graos(x, y + 5, 13, 4, '#2A1E16', 9, 2.2, 2, 6),
+  macarrao: (x, y) => `<ellipse cx="${x}" cy="${y}" rx="48" ry="40" fill="#F1D57E"/>` + [0, 1, 2, 3, 4, 5, 6].map(i => `<path d="M${x - 40} ${y - 30 + i * 10}q10-7 20 0t20 0t20 0t20 0" stroke="#DDB654" stroke-width="2.5" fill="none"/>`).join('')
+    + `<path d="M${x - 24} ${y - 4}c6-20 38-18 42 0c6 16-12 28-24 24c-16 2-24-12-18-24z" fill="#B5302A"/>` + graos(x - 4, y + 2, 18, 13, '#6B3A24', 14, 3.6, 3, 7),
+  tapioca: (x, y) => `<path d="M${x - 46} ${y + 10}a46 40 0 0 1 92 0z" fill="#F1E8D2" stroke="#D8C7A0" stroke-width="2"/>` + graos(x, y - 12, 34, 18, '#D3B87E', 16, 4, 2.2, 9)
+    + `<path d="M${x - 44} ${y + 10}q44 22 88 0z" fill="#F5D978"/>` + graos(x, y + 15, 30, 5, '#E9B93A', 10, 6, 3.5, 8) + graos(x, y + 15, 28, 4, '#FFF3C4', 6, 4, 2.5, 12)
+    + `<path d="M${x - 46} ${y + 10}h92" stroke="#D8C7A0" stroke-width="3" stroke-linecap="round"/>`,
+};
+const mesa = (c, prato = true, fundo = '#5B4636') => `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="200" height="200" fill="${fundo}"/><path d="M0 40h200M0 95h200M0 150h200" stroke="#00000022" stroke-width="2"/>`
+  + (prato ? '<circle cx="100" cy="105" r="84" fill="#00000040"/><circle cx="100" cy="100" r="84" fill="#E4DFD5"/><circle cx="100" cy="100" r="68" fill="#F6F3EE"/>' : '') + c + '</svg>';
+const FOTOS = [
+  { id: 'pf', n: 'Prato feito', arte: () => mesa(ARTE.arroz(72, 76) + ARTE.feijao(130, 78) + ARTE.salada(62, 128) + ARTE.bife(104, 124) + ARTE.ovo(146, 122)) },
+  { id: 'fit', n: 'Frango, batata-doce e brócolis', arte: () => mesa(ARTE.frango(100, 72) + ARTE.batata(72, 124) + ARTE.brocolis(132, 124)) },
+  { id: 'cafe', n: 'Café da manhã', arte: () => mesa(ARTE.pao(88, 92) + ARTE.mamao(100, 132) + ARTE.xicara(160, 40)) },
+  { id: 'acai', n: 'Açaí com granola e banana', arte: () => mesa('<circle cx="100" cy="106" r="80" fill="#00000040"/><circle cx="100" cy="100" r="80" fill="#F2F2F2"/><circle cx="100" cy="100" r="68" fill="#4B1E4F"/><circle cx="92" cy="92" r="40" fill="#5A2660"/>'
+      + graos(72, 76, 26, 22, '#C9995A', 26, 4, 3, 11) + [[124, 82], [136, 104], [118, 120], [100, 132]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="#F4E6A6"/><circle cx="${x}" cy="${y}" r="4" fill="#E2CF85"/>`).join(''), false) },
+  { id: 'macarrao', n: 'Macarrão à bolonhesa', arte: () => mesa(ARTE.macarrao(100, 100)) },
+  { id: 'tapioca', n: 'Tapioca com queijo e ovo', arte: () => mesa(ARTE.tapioca(100, 98)) },
+  { id: 'haltere', n: 'Foto sem comida', arte: () => mesa('<g transform="rotate(-20 100 100)"><rect x="56" y="94" width="88" height="12" rx="4" fill="#9AA0A6"/><rect x="34" y="62" width="24" height="76" rx="6" fill="#3A3F45"/><rect x="142" y="62" width="24" height="76" rx="6" fill="#3A3F45"/><rect x="22" y="74" width="14" height="52" rx="5" fill="#2C3035"/><rect x="164" y="74" width="14" height="52" rx="5" fill="#2C3035"/></g>', false, '#6E7781') },
+];
+const fotoSvg = id => (FOTOS.find(f => f.id === id) || FOTOS[0]).arte();
+
+const SLOTS = [['cafe', 'Café da manhã'], ['almoco', 'Almoço'], ['lanche', 'Lanche'], ['jantar', 'Jantar']];
+const slotAgora = () => { const h = new Date().getHours(); return h < 10 ? 'cafe' : h < 15 ? 'almoco' : h < 19 ? 'lanche' : 'jantar'; };
+const META_EX = { kcal: 2000, p: 130, c: 220, f: 65 };
+const n0 = n => Math.round(n).toLocaleString('pt-BR');
+const nut = (key, g) => (TABELA[key] ? TABELA[key].v : [0, 0, 0, 0]).map(x => (x * g) / 100);
+const soma = its => its.reduce((s, i) => nut(i.key, i.g).map((x, k) => s[k] + x), [0, 0, 0, 0]);
+function deResposta(r) {
+  const ks = Object.keys(TABELA);
+  return r.itens.map(i => { const key = ks.find(k => sem(TABELA[k].n) === sem(i.alimento)) || ks.find(k => sem(TABELA[k].taco) === sem(i.taco_sugestao));
+    return { key: key || ks[0], g: i.gramas_estimados, g0: i.gramas_estimados, medida: i.medida_caseira, conf: key ? i.confianca : 'baixa' }; });
+}
+function refeicoesHoje(a) {
+  if (!a.refeicoes) { a.refeicoes = {}; if (a.id === 'ana') a.refeicoes[hojeISO()] = [{ id: 'r0', slot: 'cafe', foto: 'cafe', itens: deResposta(RESPOSTAS.cafe) }]; salvar(); }
+  return a.refeicoes[hojeISO()] || [];
+}
+let analise = null, seqAn = 0;   // refeição em análise: { foto, estado, resp, itens, slot }
+
+function alimentacao() {
+  const a = aluno(), rs = refeicoesHoje(a), meta = a.meta || META_EX, t = soma(rs.flatMap(r => r.itens));
+  const linha = (l, v, m) => `<div><div class="rot sm"><span>${l}</span><span class="num mut">${n0(v)} de ${m} g</span></div><div class="barra"><i style="width:${Math.min(100, (v / m) * 100)}%"></i></div></div>`;
+  return `<div class="top" style="justify-content:space-between"><h1>Alimentação</h1><span class="selo">Demonstração</span></div>
+    <div class="card stack">
+      <div class="rot" style="align-items:baseline"><h2 class="num">${n0(t[0])} kcal</h2><span class="mut sm num">meta ${n0(meta.kcal)} kcal</span></div>
+      <div class="barra" style="height:8px;margin-top:4px"><i style="width:${Math.min(100, (t[0] / meta.kcal) * 100)}%"></i></div>
+      ${linha('Proteína', t[1], meta.p)}${linha('Carboidrato', t[2], meta.c)}${linha('Gordura', t[3], meta.f)}
+      <p class="mut sm">Meta de exemplo. No app real, a meta vem do nutricionista ou do profissional da academia. Isto não é orientação nutricional.</p></div>
+    <a class="btn" href="#/alimentacao/foto" style="margin:16px 0 24px">${svg('camera')}Registrar refeição por foto</a>
+    ${SLOTS.map(([k, l]) => { const ls = rs.filter(r => r.slot === k);
+      return `<div class="rot" style="margin-bottom:8px"><h3>${l}</h3><span class="mut sm num">${ls.length ? n0(soma(ls.flatMap(r => r.itens))[0]) + ' kcal' : ''}</span></div>
+      <div class="card" style="margin-bottom:16px;${ls.length ? '' : 'padding:12px 16px'}">${ls.map(r => { const s = soma(r.itens);
+        return `<div class="lin"><div class="thumb" style="width:52px;height:52px">${fotoSvg(r.foto)}</div>
+          <div class="grow"><p class="sm">${esc(r.itens.map(i => TABELA[i.key]?.n || i.key).join(', '))}</p><p class="mut sm num">${n0(s[0])} kcal · P ${n0(s[1])} · C ${n0(s[2])} · G ${n0(s[3])}</p></div>
+          <button class="ic" data-apaga-ref="${r.id}" aria-label="Apagar refeição">×</button></div>`; }).join('') || '<p class="mut sm">Nada registrado.</p>'}</div>`; }).join('')}
+    <p class="credito">Reconhecimento simulado: a demonstração usa desenhos de pratos e respostas prontas. Valores nutricionais aproximados, só para demonstração.</p>`;
+}
+function galeria() {
+  return `<div class="top">${voltar('#/alimentacao')}<div><p class="mut sm">Registrar refeição</p><h2>Escolha a foto</h2></div></div>
+    <p class="sug up" style="margin:0 0 16px">Demonstração: reconhecimento simulado. Na versão real, aqui abre a câmera do celular. Nesta demonstração, escolha um prato de exemplo.</p>
+    <div class="grade">${FOTOS.map(f => `<button class="foto" data-foto="${f.id}">${f.arte()}<span>${esc(f.n)}</span></button>`).join('')}</div>`;
+}
+function confere() {
+  if (!analise) { location.hash = '#/alimentacao'; return ''; }
+  const an = analise.estado === 'analisando';
+  const top = `<div class="top">${voltar('#/alimentacao/foto')}<div><p class="mut sm">Registrar refeição</p><h2>${an ? 'Analisando a foto…' : analise.resp.prato_reconhecido ? 'Confere?' : 'Hmm…'}</h2></div></div>`;
+  if (an) return top + `<div class="foto-grande">${fotoSvg(analise.foto)}<div class="scan"></div></div><p class="mut sm" style="text-align:center;margin-top:16px">Reconhecendo alimentos e porções…</p>`;
+  const r = analise.resp;
+  if (!r.prato_reconhecido) return top + `<div class="foto-grande">${fotoSvg(analise.foto)}</div><div class="card" style="margin-top:16px"><h3>Não reconheci uma refeição nesta foto.</h3><p class="mut sm" style="margin-top:4px">${esc(r.observacao || '')}</p></div><a class="btn" href="#/alimentacao/foto" style="margin-top:16px">Escolher outra foto</a>`;
+  const t = soma(analise.itens), opcoes = k => Object.entries(TABELA).map(([id, x]) => `<option value="${id}" ${id === k ? 'selected' : ''}>${esc(x.n)}</option>`).join('');
+  return top + `<div class="row" style="align-items:flex-start;margin-bottom:16px"><div class="thumb" style="width:96px;height:96px">${fotoSvg(analise.foto)}</div>
+      <div class="grow"><span class="selo">Demonstração: reconhecimento simulado</span><p class="sm" style="margin-top:8px">Confira cada item antes de salvar. Troque o alimento ou ajuste a quantidade se precisar.</p></div></div>
+    ${r.observacao ? `<p class="sug up" style="margin:0 0 16px">${esc(r.observacao)}</p>` : ''}
+    <label class="mut sm">Refeição<select id="slot" style="margin-top:4px">${SLOTS.map(([k, l]) => `<option value="${k}" ${k === analise.slot ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <div class="card" style="margin-top:16px">${analise.itens.map((i, k) => { const v = nut(i.key, i.g);
+      return `<div class="lin" style="flex-wrap:wrap;gap:8px">
+        <select data-ali="${k}" aria-label="Alimento" style="flex:1;min-width:0">${opcoes(i.key)}</select><button class="ic" data-tira-it="${k}" aria-label="Tirar item">×</button>
+        ${i.conf === 'baixa' ? '<p class="sm" style="width:100%;color:var(--acc)">Pouca certeza: confira este item.</p>' : ''}
+        <div class="rot" style="width:100%;align-items:center"><span class="mut sm">${esc(i.medida)}${i.g !== i.g0 ? ` · a foto indicou ${i.g0} g` : ''}</span>
+          <div class="carga"><button class="ic" data-g="${k}" data-d="-10" aria-label="Menos 10 gramas">−</button><b class="num">${i.g} g</b><button class="ic" data-g="${k}" data-d="10" aria-label="Mais 10 gramas">+</button></div></div>
+        <p class="mut sm num" style="width:100%">${n0(v[0])} kcal · P ${n0(v[1])} g · C ${n0(v[2])} g · G ${n0(v[3])} g</p></div>`; }).join('') || '<p class="mut sm">Nenhum item.</p>'}
+      <button class="btn sec" id="add-it" style="margin-top:12px">Adicionar alimento</button></div>
+    <div class="card" style="margin-top:16px"><div class="rot"><span>Total</span><b class="num">${n0(t[0])} kcal</b></div><p class="mut sm num" style="text-align:right">P ${n0(t[1])} g · C ${n0(t[2])} g · G ${n0(t[3])} g</p></div>
+    <button class="btn" id="salva-ref" style="margin-top:16px" ${analise.itens.length ? '' : 'disabled'}>Salvar refeição</button>
+    <a class="btn sec" href="#/alimentacao" style="margin-top:12px" id="cancela-ref">Cancelar</a>
+    <p class="credito">Valores nutricionais aproximados, só para demonstração.</p>`;
+}
+function ligaAlim() {
+  document.querySelectorAll('[data-foto]').forEach(b => b.onclick = () => {
+    const seq = ++seqAn, foto = b.dataset.foto; analise = { foto, estado: 'analisando' }; location.hash = '#/alimentacao/confere';
+    reconhecerRefeicao(foto).then(resp => { if (seq !== seqAn || !analise) return;
+      Object.assign(analise, { estado: 'pronto', resp, itens: resp.prato_reconhecido ? deResposta(resp) : [], slot: slotAgora() });
+      if (location.hash === '#/alimentacao/confere') render(); });
+  });
+  document.querySelectorAll('[data-ali]').forEach(s => s.onchange = () => { analise.itens[+s.dataset.ali].key = s.value; render(); });
+  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const i = analise.itens[+b.dataset.g]; i.g = Math.max(10, i.g + +b.dataset.d); render(); });
+  document.querySelectorAll('[data-tira-it]').forEach(b => b.onclick = () => { analise.itens.splice(+b.dataset.tiraIt, 1); render(); });
+  if ($('#add-it')) $('#add-it').onclick = () => { analise.itens.push({ key: 'arroz', g: 100, g0: 100, medida: 'adicionado à mão', conf: 'alta' }); render(); };
+  if ($('#slot')) $('#slot').onchange = e => { analise.slot = e.target.value; };
+  if ($('#cancela-ref')) $('#cancela-ref').onclick = () => { analise = null; };
+  if ($('#salva-ref')) $('#salva-ref').onclick = () => {
+    const a = aluno(), d = hojeISO(); refeicoesHoje(a); (a.refeicoes[d] = a.refeicoes[d] || []).push({ id: 'r' + Date.now().toString(36), slot: analise.slot, foto: analise.foto, itens: analise.itens });
+    Object.keys(a.refeicoes).sort().slice(0, -30).forEach(x => delete a.refeicoes[x]); analise = null; salvar(); location.hash = '#/alimentacao';
+  };
+  document.querySelectorAll('[data-apaga-ref]').forEach(b => b.onclick = () => { if (!confirm('Apagar esta refeição?')) return;
+    const a = aluno(), d = hojeISO(); a.refeicoes[d] = a.refeicoes[d].filter(r => r.id !== b.dataset.apagaRef); salvar(); render(); });
+}
+
 // ---------- rotas e eventos ----------
 function render() {
   const r = (location.hash || '#/').slice(1).split('/').filter(Boolean);
@@ -398,6 +581,7 @@ function render() {
   else if (r[0] === 'historico') h = historico();
   else if (r[0] === 'exercicios') h = exercicios();
   else if (r[0] === 'perfil') h = perfil();
+  else if (r[0] === 'alimentacao') h = r[1] === 'foto' ? galeria() : r[1] === 'confere' ? confere() : alimentacao();
   else if (r[0] === 'prof' && r[2] === 'add') { const a = aluno(r[1]); h = exercicios({ f: abaProf, nome: a.fichas[abaProf]?.titulo || '', volta: '#/prof/' + r[1], aluno: r[1] }); }
   else if (r[0] === 'prof' && r[1]) h = profAluno(r[1]);
   else if (r[0] === 'prof') h = prof();
@@ -410,6 +594,7 @@ function render() {
   document.body.classList.toggle('descansando', verDescanso && !!$('#descanso').innerHTML);
 }
 function liga(r) {
+  ligaAlim();
   document.querySelectorAll('[data-serie]').forEach(b => b.onclick = () => {
     const k = +b.dataset.serie, s = +b.dataset.s, it = aluno().fichas[r[1]].itens[k], rs = sessao.rs[k] = sessao.rs[k] || [];
     if (s < (sessao.feitas[k] || 0)) { sessao.feitas[k] = s; rs.length = s; }
